@@ -1,0 +1,112 @@
+{
+  "tienda": {
+    "nombre": "BEL INTIMMA",
+    "whatsapp": "5491100000000",
+    "instagram": "https://instagram.com/bel.intimma",
+    "tiktok": "https://www.tiktok.com/@bel.intimma"
+  },
+  "categorias": [
+    { "id": "sin-aro", "nombre": "Conjuntos sin aro" },
+    { "id": "con-aro", "nombre": "Conjuntos con aro" },
+    { "id": "pijamas", "nombre": "Pijamas y camisones" },
+    { "id": "bombachas", "nombre": "Bombachas" }
+  ],
+  "productos": [
+    {
+      "id": "conjunto-encaje-bordo",
+      "nombre": "Conjunto de encaje con aro",
+      "categoria": "con-aro",
+      "precio": 21900,
+      "talles": ["90", "95", "100", "105"],
+      "colores": ["Bordó", "Negro"],
+      "etiqueta": "Nuevo",
+      "sinStock": false,
+      "fotos": ["img/fotos/photo-f65201048-960.jpg"],
+      "alt": "Corpiño de encaje bordó con aro sobre un maniquí negro"
+    },
+    {
+      "id": "bralette-encaje-rojo",
+      "nombre": "Bralette de encaje sin aro",
+      "categoria": "sin-aro",
+      "precio": 16500,
+      "talles": ["85", "90", "95", "100"],
+      "colores": ["Rojo", "Blanco", "Negro"],
+      "etiqueta": "",
+      "sinStock": false,
+      "fotos": ["img/fotos/photo-f65845754-960.jpg"],
+      "alt": "Bralette de encaje rojo con breteles finos sobre fondo blanco"
+    },
+    {
+      "id": "conjunto-encaje-negro",
+      "nombre": "Conjunto de encaje negro sin aro",
+      "categoria": "sin-aro",
+      "precio": 19800,
+      "talles": ["85", "90", "95", "100", "105"],
+      "colores": ["Negro"],
+      "etiqueta": "Nuevo",
+      "sinStock": false,
+      "fotos": ["img/fotos/photo-f83444960-960.jpg"],
+      "alt": "Top y bombacha de encaje negro con breteles para atar"
+    },
+    {
+      "id": "top-algodon-natural",
+      "nombre": "Top de algodón sin aro",
+      "categoria": "sin-aro",
+      "precio": 12900,
+      "talles": ["S", "M", "L", "XL"],
+      "colores": ["Natural", "Rosa"],
+      "etiqueta": "",
+      "sinStock": false,
+      "fotos": ["img/fotos/photo-f148607667-960.jpg"],
+      "alt": "Top de algodón color natural sin aro, apoyado sobre una cama"
+    },
+    {
+      "id": "bombacha-frutillas",
+      "nombre": "Bombacha estampada con moños",
+      "categoria": "bombachas",
+      "precio": 6900,
+      "talles": ["S", "M", "L", "XL"],
+      "colores": ["Rosa frutillas"],
+      "etiqueta": "",
+      "sinStock": false,
+      "fotos": ["img/fotos/photo-f148425216-960.jpg"],
+      "alt": "Bombacha rosa con estampa de frutillas y tres moñitos"
+    },
+    {
+      "id": "camison-satinado-rosa",
+      "nombre": "Camisón largo satinado",
+      "categoria": "pijamas",
+      "precio": 32500,
+      "talles": ["S", "M", "L", "XL"],
+      "colores": ["Rosa", "Marfil"],
+      "etiqueta": "",
+      "sinStock": false,
+      "fotos": ["img/fotos/photo-f88754883-960.jpg"],
+      "alt": "Camisón largo rosa claro con detalles de puntilla y mangas largas"
+    },
+    {
+      "id": "camison-volados-celeste",
+      "nombre": "Camisón con volados y moño",
+      "categoria": "pijamas",
+      "precio": 27900,
+      "talles": ["S", "M", "L"],
+      "colores": ["Celeste"],
+      "etiqueta": "",
+      "sinStock": true,
+      "fotos": ["img/fotos/photo-f84884141-960.jpg"],
+      "alt": "Camisón celeste de manga corta con volados y moño en el escote"
+    },
+    {
+      "id": "camison-plisado-marfil",
+      "nombre": "Camisón plisado de breteles",
+      "categoria": "pijamas",
+      "precio": 29900,
+      "talles": ["S", "M", "L", "XL"],
+      "colores": ["Marfil", "Negro"],
+      "etiqueta": "Nuevo",
+      "sinStock": false,
+      "fotos": ["img/fotos/photo-f83658847-960.jpg"],
+      "alt": "Camisón largo plisado color marfil con breteles finos"
+    }
+  ]
+}
