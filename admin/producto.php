@@ -20,20 +20,22 @@ $idsCat = array_column($cats, 'id');
 // lo que muestra el formulario
 if ($producto) {
     $v = [
-        'nombre'    => $producto['nombre'],
-        'categoria' => $producto['categoria_id'],
-        'precio'    => (string) $producto['precio'],
-        'talles'    => $producto['talles'],
-        'colores'   => implode(', ', $producto['colores']),
-        'etiqueta'  => $producto['etiqueta'],
-        'sin_stock' => $producto['sin_stock'],
-        'visible'   => $producto['visible'],
-        'alt'       => $producto['alt'],
+        'nombre'       => $producto['nombre'],
+        'categoria'    => $producto['categoria_id'],
+        'precio'       => (string) $producto['precio'],
+        'precio_antes' => $producto['precio_antes'] === null ? '' : (string) $producto['precio_antes'],
+        'talles'       => $producto['talles'],
+        'colores'      => $producto['colores'],
+        'descripcion'  => $producto['descripcion'],
+        'etiqueta'     => $producto['etiqueta'],
+        'agotado'      => $producto['agotado'],
+        'disponible'   => $producto['disponible'],
     ];
 } else {
     $v = [
-        'nombre' => '', 'categoria' => '', 'precio' => '', 'talles' => [], 'colores' => '',
-        'etiqueta' => '', 'sin_stock' => false, 'visible' => true, 'alt' => '',
+        'nombre' => '', 'categoria' => '', 'precio' => '', 'precio_antes' => '',
+        'talles' => array_map(function ($t) { return ['talle' => $t, 'agotado' => false]; }, TALLES_NUEVO),
+        'colores' => [], 'descripcion' => '', 'etiqueta' => '', 'agotado' => false, 'disponible' => true,
     ];
 }
 $fotos = $producto ? $producto['fotos'] : [];
@@ -62,41 +64,72 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $v['nombre'] = limpiar_texto($_POST['nombre'] ?? '');
         $v['categoria'] = (string) ($_POST['categoria'] ?? '');
         $v['precio'] = trim((string) ($_POST['precio'] ?? ''));
-        $marcados = array_map('strval', (array) ($_POST['talles'] ?? []));
-        $talles = array_values(array_intersect(TALLES_COMUNES, $marcados));
-        foreach (lista_desde_texto($_POST['talles_otros'] ?? '', 20) as $t) {
-            if (!in_array($t, $talles, true)) {
-                $talles[] = $t;
+        $v['precio_antes'] = trim((string) ($_POST['precio_antes'] ?? ''));
+        $v['descripcion'] = limpiar_texto($_POST['descripcion'] ?? '');
+        $v['etiqueta'] = limpiar_texto($_POST['etiqueta'] ?? '');
+        $v['agotado'] = !empty($_POST['agotado']);
+        $v['disponible'] = !empty($_POST['disponible']);
+
+        // talles: [{talle, agotado}], sin vacíos ni repetidos
+        $v['talles'] = [];
+        foreach (lista_post('talles') as $fila) {
+            $t = dato_fila($fila, 'talle');
+            if ($t === '' || in_array($t, array_column($v['talles'], 'talle'), true)) {
+                continue;
             }
+            revisar_largo($errores, 'talles', $t, 12, 'el talle «' . $t . '»');
+            $v['talles'][] = ['talle' => $t, 'agotado' => !empty($fila['agotado'])];
         }
-        $v['talles'] = $talles;
-        $v['colores'] = limpiar_texto($_POST['colores'] ?? '');
-        $v['etiqueta'] = in_array($_POST['etiqueta'] ?? '', ETIQUETAS, true) ? (string) $_POST['etiqueta'] : '';
-        $v['sin_stock'] = !empty($_POST['sin_stock']);
-        $v['visible'] = !empty($_POST['visible']);
-        $v['alt'] = limpiar_texto($_POST['alt'] ?? '');
+        $nombresTalles = array_column($v['talles'], 'talle');
+
+        // colores: [{color, agotado, tallesAgotados}]; los talles sin stock tienen que ser del producto
+        $v['colores'] = [];
+        foreach (lista_post('colores') as $fila) {
+            $c = dato_fila($fila, 'color');
+            if ($c === '' || in_array($c, array_column($v['colores'], 'color'), true)) {
+                continue;
+            }
+            revisar_largo($errores, 'colores', $c, 30, 'el color «' . $c . '»');
+            $marcados = is_array($fila['tallesAgotados'] ?? null) ? array_map('strval', array_filter($fila['tallesAgotados'], 'is_scalar')) : [];
+            $v['colores'][] = [
+                'color'          => $c,
+                'agotado'        => !empty($fila['agotado']),
+                'tallesAgotados' => array_values(array_intersect($nombresTalles, $marcados)),
+            ];
+        }
+
         $quitar = array_map('intval', (array) ($_POST['quitar'] ?? []));
         $principal = (int) ($_POST['principal'] ?? 0);
-        $colores = lista_desde_texto($v['colores'], 40);
         $precio = precio_desde_texto($v['precio']);
+        $precioAntes = $v['precio_antes'] === '' ? null : precio_desde_texto($v['precio_antes']);
         $nuevas = fotos_subidas('fotos');
         $habiaFotosNuevas = count($nuevas) > 0;
 
         // revisar
         if ($v['nombre'] === '') {
             $errores['nombre'] = 'Poné el nombre del producto.';
-        } elseif (largo($v['nombre']) > 160) {
-            $errores['nombre'] = 'El nombre es muy largo (hasta 160 letras).';
+        } else {
+            revisar_largo($errores, 'nombre', $v['nombre'], 80, 'el nombre');
         }
         if (!in_array($v['categoria'], $idsCat, true)) {
             $errores['categoria'] = 'Elegí una categoría.';
         }
         if ($precio === null) {
-            $errores['precio'] = 'Poné el precio en números, por ejemplo 18500.';
+            $errores['precio'] = 'Poné el precio en números, por ejemplo 18900.';
         }
-        if (largo($v['alt']) > 255) {
-            $errores['alt'] = 'La descripción de la foto es muy larga (hasta 255 letras).';
+        if ($v['precio_antes'] !== '' && $precioAntes === null) {
+            $errores['precio_antes'] = 'Poné el precio anterior en números, o dejalo vacío.';
+        } elseif ($precioAntes !== null && $precio !== null && $precioAntes <= $precio) {
+            $errores['precio_antes'] = 'El precio anterior tiene que ser más alto que el precio (es el que se ve tachado). Si no está en oferta, dejalo vacío.';
         }
+        if (count($v['talles']) > MAX_TALLES) {
+            $errores['talles'] = 'Hasta ' . MAX_TALLES . ' talles por producto.';
+        }
+        if (count($v['colores']) > MAX_COLORES) {
+            $errores['colores'] = 'Hasta ' . MAX_COLORES . ' colores por producto.';
+        }
+        revisar_largo($errores, 'descripcion', $v['descripcion'], 400, 'la descripción');
+        revisar_largo($errores, 'etiqueta', $v['etiqueta'], 20, 'la etiqueta');
         $quedan = count(array_filter($fotos, function ($f) use ($quitar) {
             return !in_array($f['id'], $quitar, true);
         }));
@@ -128,18 +161,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             try {
                 $pdo->beginTransaction();
                 $campos = [
-                    $v['nombre'], $v['categoria'], $precio, json_texto($talles), json_texto($colores),
-                    $v['etiqueta'], (int) $v['sin_stock'], (int) $v['visible'], $v['alt'],
+                    $v['nombre'], $v['categoria'], $precio, $precioAntes, json_texto($v['talles']), json_texto($v['colores']),
+                    $v['descripcion'], $v['etiqueta'], (int) $v['agotado'], (int) $v['disponible'],
                 ];
                 if ($producto) {
-                    $pdo->prepare('UPDATE productos SET nombre = ?, categoria_id = ?, precio = ?, talles = ?, colores = ?,
-                        etiqueta = ?, sin_stock = ?, visible = ?, alt = ? WHERE id = ?')
+                    $pdo->prepare('UPDATE productos SET nombre = ?, categoria_id = ?, precio = ?, precio_antes = ?, talles = ?, colores = ?,
+                        descripcion = ?, etiqueta = ?, agotado = ?, disponible = ? WHERE id = ?')
                         ->execute(array_merge($campos, [$id]));
                 } else {
                     // los nuevos van primeros en la lista
                     $orden = (int) $pdo->query('SELECT COALESCE(MIN(orden), 0) - 1 FROM productos')->fetchColumn();
-                    $pdo->prepare('INSERT INTO productos (codigo, nombre, categoria_id, precio, talles, colores,
-                        etiqueta, sin_stock, visible, alt, orden) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+                    $pdo->prepare('INSERT INTO productos (codigo, nombre, categoria_id, precio, precio_antes, talles, colores,
+                        descripcion, etiqueta, agotado, disponible, orden) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
                         ->execute(array_merge([$codigo], $campos, [$orden]));
                     $id = (int) $pdo->lastInsertId();
                 }
@@ -197,7 +230,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($producto) {
                     avisar('ok', 'Se guardaron los cambios de "' . $v['nombre'] . '".');
                 } else {
-                    avisar('ok', $v['visible'] ? '"' . $v['nombre'] . '" ya está en la tienda.' : '"' . $v['nombre'] . '" se guardó oculto.');
+                    avisar('ok', $v['disponible'] ? '"' . $v['nombre'] . '" ya está en la página.' : '"' . $v['nombre'] . '" se guardó oculto.');
                 }
                 foreach ($problemas as $problema) {
                     avisar('error', $problema);
@@ -208,13 +241,60 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$tallesOtros = implode(', ', array_diff($v['talles'], TALLES_COMUNES));
+/** Una fila de la lista de talles. $i es el número de fila ('__n__' en la plantilla). */
+function fila_talle(string $i, array $t, bool $extra = false): string
+{
+    ob_start(); ?>
+      <li class="item" data-item<?= $extra ? ' data-extra' : '' ?>>
+        <div class="item__fila">
+          <label class="sr" for="talle-<?= $i ?>">Talle</label>
+          <input id="talle-<?= $i ?>" name="talles[<?= $i ?>][talle]" value="<?= e($t['talle']) ?>" maxlength="12" placeholder="Ej: M" autocomplete="off" data-talle-nombre>
+          <label class="casilla casilla--agotado"><input type="checkbox" name="talles[<?= $i ?>][agotado]" value="1"<?= $t['agotado'] ? ' checked' : '' ?>> Sin stock</label>
+        </div>
+        <?= botones_fila('talle') ?>
+      </li>
+    <?php
+    return (string) ob_get_clean();
+}
 
-cabecera_admin($producto ? 'Editar ' . $producto['nombre'] : 'Nuevo producto', 'productos');
+/** Una fila de la lista de colores, con sus talles sin stock. */
+function fila_color(string $i, array $c, array $talles, bool $extra = false): string
+{
+    ob_start(); ?>
+      <li class="item" data-item<?= $extra ? ' data-extra' : '' ?>>
+        <div class="item__campos">
+          <div class="item__fila">
+            <label class="sr" for="color-<?= $i ?>">Color</label>
+            <input id="color-<?= $i ?>" name="colores[<?= $i ?>][color]" value="<?= e($c['color']) ?>" maxlength="30" placeholder="Ej: Negro" autocomplete="off">
+            <label class="casilla casilla--agotado"><input type="checkbox" name="colores[<?= $i ?>][agotado]" value="1"<?= $c['agotado'] ? ' checked' : '' ?>> Sin stock (todo este color)</label>
+          </div>
+          <fieldset class="campo">
+            <legend class="ayuda">Talles que no hay en este color</legend>
+            <div class="chips" data-chips-talles data-nombre="colores[<?= $i ?>][tallesAgotados][]" data-vacio="Primero cargá los talles del producto.">
+              <?php foreach ($talles as $t): ?>
+                <label class="opcion"><input type="checkbox" name="colores[<?= $i ?>][tallesAgotados][]" value="<?= e($t) ?>"<?= in_array($t, $c['tallesAgotados'], true) ? ' checked' : '' ?>><span><?= e($t) ?></span></label>
+              <?php endforeach; ?>
+            </div>
+          </fieldset>
+        </div>
+        <?= botones_fila('color') ?>
+      </li>
+    <?php
+    return (string) ob_get_clean();
+}
+
+$nombresTalles = array_column($v['talles'], 'talle');
+$tituloPagina = $producto ? 'Editar ' . $producto['nombre'] : 'Nuevo producto';
+cabecera_admin($tituloPagina, 'productos');
 ?>
 <div class="titulo">
   <h1><?= $producto ? 'Editar producto' : 'Nuevo producto' ?></h1>
-  <a class="link" href="index.php">Volver a la lista</a>
+  <p>
+    <?php if ($producto && $producto['disponible']): ?>
+      <a class="link" href="../#producto=<?= e(rawurlencode($producto['codigo'])) ?>" target="_blank" rel="noopener">Verlo en la página<span class="sr"> (se abre en otra pestaña)</span> ↗</a> ·
+    <?php endif; ?>
+    <a class="link" href="index.php">Volver a la lista</a>
+  </p>
 </div>
 
 <?php if ($errores): ?>
@@ -238,49 +318,43 @@ cabecera_admin($producto ? 'Editar ' . $producto['nombre'] : 'Nuevo producto', '
     <h2>Datos</h2>
     <div class="campo">
       <label for="nombre">Nombre</label>
-      <input id="nombre" name="nombre" maxlength="160" required value="<?= e($v['nombre']) ?>" placeholder="Ej.: Conjunto de encaje con aro"<?= atributos_error($errores, 'nombre') ?>>
+      <input id="nombre" name="nombre" maxlength="80" required value="<?= e($v['nombre']) ?>" placeholder="Ej: Conjunto Ámbar" aria-describedby="ayuda-nombre"<?= atributos_error($errores, 'nombre') ?>>
+      <p class="ayuda" id="ayuda-nombre">Como se ve en la página.</p>
       <?= mensaje_error($errores, 'nombre') ?>
     </div>
+    <div class="campo">
+      <label for="categoria">Categoría</label>
+      <select id="categoria" name="categoria" required<?= atributos_error($errores, 'categoria') ?>>
+        <option value="">Elegí una</option>
+        <?php foreach ($cats as $c): ?>
+          <option value="<?= e($c['id']) ?>"<?= $c['id'] === $v['categoria'] ? ' selected' : '' ?>><?= e($c['nombre']) ?></option>
+        <?php endforeach; ?>
+      </select>
+      <?= mensaje_error($errores, 'categoria') ?>
+    </div>
     <div class="campos-2">
-      <div class="campo">
-        <label for="categoria">Categoría</label>
-        <select id="categoria" name="categoria" required<?= atributos_error($errores, 'categoria') ?>>
-          <option value="">Elegí una</option>
-          <?php foreach ($cats as $c): ?>
-            <option value="<?= e($c['id']) ?>"<?= $c['id'] === $v['categoria'] ? ' selected' : '' ?>><?= e($c['nombre']) ?></option>
-          <?php endforeach; ?>
-        </select>
-        <?= mensaje_error($errores, 'categoria') ?>
-      </div>
       <div class="campo">
         <label for="precio">Precio</label>
         <div class="con-prefijo">
           <span aria-hidden="true">$</span>
-          <input id="precio" name="precio" inputmode="numeric" autocomplete="off" required value="<?= e($v['precio']) ?>" placeholder="18500"<?= atributos_error($errores, 'precio') ?>>
+          <input id="precio" name="precio" inputmode="numeric" autocomplete="off" required value="<?= e($v['precio']) ?>" placeholder="18900"<?= atributos_error($errores, 'precio') ?>>
         </div>
         <?= mensaje_error($errores, 'precio') ?>
       </div>
-    </div>
-  </section>
-
-  <section class="tarjeta">
-    <h2>Talles y colores</h2>
-    <fieldset class="campo">
-      <legend>Talles</legend>
-      <div class="opciones">
-        <?php foreach (TALLES_COMUNES as $t): ?>
-          <label class="opcion"><input type="checkbox" name="talles[]" value="<?= e($t) ?>"<?= in_array($t, $v['talles'], true) ? ' checked' : '' ?>><span><?= e($t) ?></span></label>
-        <?php endforeach; ?>
+      <div class="campo">
+        <label for="precio_antes">Precio anterior <span class="opcional">(opcional)</span></label>
+        <div class="con-prefijo">
+          <span aria-hidden="true">$</span>
+          <input id="precio_antes" name="precio_antes" inputmode="numeric" autocomplete="off" value="<?= e($v['precio_antes']) ?>" placeholder="Vacío si no está en oferta" aria-describedby="ayuda-antes<?= isset($errores['precio_antes']) ? ' error-precio_antes' : '' ?>"<?= isset($errores['precio_antes']) ? ' aria-invalid="true"' : '' ?>>
+        </div>
+        <p class="ayuda" id="ayuda-antes">Si está en oferta, el precio de antes: se ve tachado.</p>
+        <?= mensaje_error($errores, 'precio_antes') ?>
       </div>
-    </fieldset>
-    <div class="campo">
-      <label for="talles_otros">Otros talles <span class="opcional">(opcional, separados por coma)</span></label>
-      <input id="talles_otros" name="talles_otros" value="<?= e($tallesOtros) ?>" placeholder="Ej.: Único, 115">
     </div>
     <div class="campo">
-      <label for="colores">Colores <span class="opcional">(separados por coma)</span></label>
-      <input id="colores" name="colores" value="<?= e($v['colores']) ?>" placeholder="Ej.: Negro, Rosa, Blanco" aria-describedby="ayuda-colores">
-      <p class="ayuda" id="ayuda-colores">Si hay un solo color, en la tienda ya aparece elegido.</p>
+      <label for="descripcion">Descripción <span class="opcional">(opcional)</span></label>
+      <textarea id="descripcion" name="descripcion" maxlength="400" rows="3" placeholder="Tela, detalles, cómo calza."<?= atributos_error($errores, 'descripcion') ?>><?= e($v['descripcion']) ?></textarea>
+      <?= mensaje_error($errores, 'descripcion') ?>
     </div>
   </section>
 
@@ -296,40 +370,70 @@ cabecera_admin($producto ? 'Editar ' . $producto['nombre'] : 'Nuevo producto', '
           </li>
         <?php endforeach; ?>
       </ul>
-      <p class="ayuda">La principal es la que se ve en el catálogo; las demás aparecen al tocarla. Las fotos marcadas para quitar se borran al guardar.</p>
+      <p class="ayuda">La principal es la que se ve en el catálogo; las demás aparecen al abrir el producto. Las fotos marcadas para quitar se borran al guardar.</p>
     <?php endif; ?>
     <div class="campo">
       <label for="campo-fotos"><?= $fotos ? 'Agregar más fotos' : 'Elegir fotos' ?></label>
-      <input id="campo-fotos" type="file" name="fotos[]" accept="image/*" multiple data-fotos aria-describedby="ayuda-fotos"<?= atributos_error($errores, 'fotos') ?>>
-      <p class="ayuda" id="ayuda-fotos">Podés elegir varias a la vez, hasta <?= MAX_FOTOS ?> por producto. Quedan mejor las verticales. Se achican solas antes de subir.</p>
+      <input id="campo-fotos" type="file" name="fotos[]" accept="image/jpeg,image/png,image/webp" multiple data-fotos aria-describedby="ayuda-fotos"<?= atributos_error($errores, 'fotos') ?>>
+      <p class="ayuda" id="ayuda-fotos">Hasta <?= MAX_FOTOS ?> por producto. Quedan mejor las verticales. Se achican solas y se les borra la ubicación. Si no subís ninguna, se muestra un dibujo.</p>
       <?= mensaje_error($errores, 'fotos') ?>
       <div class="previas" data-previas aria-live="polite"></div>
-    </div>
-    <div class="campo">
-      <label for="alt">Descripción de la foto <span class="opcional">(opcional)</span></label>
-      <input id="alt" name="alt" maxlength="255" value="<?= e($v['alt']) ?>" placeholder="Ej.: Conjunto lila de encaje sin aro sobre fondo claro" aria-describedby="ayuda-alt"<?= atributos_error($errores, 'alt') ?>>
-      <p class="ayuda" id="ayuda-alt">La leen los lectores de pantalla y Google. Si la dejás vacía se usa el nombre.</p>
-      <?= mensaje_error($errores, 'alt') ?>
     </div>
   </section>
 
   <section class="tarjeta">
-    <h2>En la tienda</h2>
-    <fieldset class="campo">
-      <legend>Etiqueta sobre la foto</legend>
-      <div class="opciones">
-        <?php foreach (ETIQUETAS as $et): ?>
-          <label class="opcion"><input type="radio" name="etiqueta" value="<?= e($et) ?>"<?= $et === $v['etiqueta'] ? ' checked' : '' ?>><span><?= $et === '' ? 'Ninguna' : e($et) ?></span></label>
+    <h2>Talles y colores</h2>
+    <fieldset class="campo lista-editable" id="talles" data-lista data-max="<?= MAX_TALLES ?>">
+      <legend>Talles</legend>
+      <p class="ayuda">Uno por talle, en orden (Ej: S, M, L o 85, 90, 95). Si se termina uno, marcá «Sin stock»: en la página se ve tachado y no se puede elegir.</p>
+      <?= mensaje_error($errores, 'talles') ?>
+      <ol class="items" data-items>
+        <?php foreach ($v['talles'] as $i => $t): ?>
+          <?= fila_talle((string) $i, $t) ?>
         <?php endforeach; ?>
-      </div>
+        <?php for ($x = 0; $x < 3; $x++): ?>
+          <?= fila_talle((string) (count($v['talles']) + $x), ['talle' => '', 'agotado' => false], true) ?>
+        <?php endfor; ?>
+      </ol>
+      <template data-plantilla><?= fila_talle('__n__', ['talle' => '', 'agotado' => false]) ?></template>
+      <?= boton_agregar('Agregar talle') ?>
     </fieldset>
+
+    <fieldset class="campo lista-editable" id="colores" data-lista data-max="<?= MAX_COLORES ?>">
+      <legend>Colores</legend>
+      <p class="ayuda">Uno por color. Si el nombre es un color conocido (rosa, negro, nude, lila…) se ve la muestrita del color. Cada color tiene su propio stock: marcá los talles que no hay en ese color y en la página se ven tachados.</p>
+      <?= mensaje_error($errores, 'colores') ?>
+      <ol class="items" data-items>
+        <?php foreach ($v['colores'] as $i => $c): ?>
+          <?= fila_color((string) $i, $c, $nombresTalles) ?>
+        <?php endforeach; ?>
+        <?php for ($x = 0; $x < 2; $x++): ?>
+          <?= fila_color((string) (count($v['colores']) + $x), ['color' => '', 'agotado' => false, 'tallesAgotados' => []], $nombresTalles, true) ?>
+        <?php endfor; ?>
+      </ol>
+      <template data-plantilla><?= fila_color('__n__', ['color' => '', 'agotado' => false, 'tallesAgotados' => []], []) ?></template>
+      <?= boton_agregar('Agregar color') ?>
+    </fieldset>
+  </section>
+
+  <section class="tarjeta">
+    <h2>En la página</h2>
+    <div class="campo">
+      <label for="etiqueta">Etiqueta sobre la foto <span class="opcional">(opcional)</span></label>
+      <input id="etiqueta" name="etiqueta" maxlength="20" list="etiquetas" value="<?= e($v['etiqueta']) ?>" placeholder="Ej: Nuevo" aria-describedby="ayuda-etiqueta"<?= isset($errores['etiqueta']) ? ' aria-invalid="true"' : '' ?>>
+      <datalist id="etiquetas">
+        <?php foreach (ETIQUETAS_SUGERIDAS as $et): ?><option value="<?= e($et) ?>"><?php endforeach; ?>
+      </datalist>
+      <p class="ayuda" id="ayuda-etiqueta">Ej: Nuevo, Oferta, Últimos. Si dice «Oferta», se ve en fucsia.</p>
+      <?= mensaje_error($errores, 'etiqueta') ?>
+    </div>
     <label class="interruptor">
-      <input type="checkbox" name="sin_stock" value="1"<?= $v['sin_stock'] ? ' checked' : '' ?>>
-      <span><strong>Sin stock</strong><small>Se ve en gris y no se puede agregar al pedido.</small></span>
+      <input type="checkbox" name="agotado" value="1"<?= $v['agotado'] ? ' checked' : '' ?>>
+      <span><strong>Sin stock (todo el producto)</strong><small>Se sigue viendo en la página, con la etiqueta «Sin stock», pero no se puede pedir.</small></span>
     </label>
     <label class="interruptor">
-      <input type="checkbox" name="visible" value="1"<?= $v['visible'] ? ' checked' : '' ?>>
-      <span><strong>Mostrar en la tienda</strong><small>Destildalo para esconderlo sin borrarlo.</small></span>
+      <input type="checkbox" name="disponible" value="1"<?= $v['disponible'] ? ' checked' : '' ?>>
+      <span><strong>Mostrar en la página</strong><small>Destildalo para que no se vea: el producto queda guardado.</small></span>
     </label>
   </section>
 
@@ -344,7 +448,7 @@ cabecera_admin($producto ? 'Editar ' . $producto['nombre'] : 'Nuevo producto', '
     <?= campo_csrf() ?>
     <input type="hidden" name="accion" value="borrar">
     <button class="btn btn--peligro" type="submit">Borrar este producto</button>
-    <p class="ayuda">Si solo no lo tenés por ahora, mejor marcalo sin stock o escondelo.</p>
+    <p class="ayuda">Si solo no lo tenés por ahora, mejor marcalo sin stock o destildá «Mostrar en la página».</p>
   </form>
 <?php endif; ?>
 <?php pie_admin();

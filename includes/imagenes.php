@@ -2,12 +2,14 @@
 /*
  * BEL INTIMMA: fotos de productos subidas desde el panel.
  *
- * Cada foto se guarda en img/productos/ en dos tamaños: nombre-960.jpg (la que se ve)
- * y nombre-500.jpg (la que usa el celular). Si el servidor no tiene la extensión GD,
- * se guarda la foto tal como llegó.
+ * Cada foto se guarda en img/productos/ achicada a 1600 px como máximo y sin metadatos
+ * (ubicación GPS, celular, fecha): en WebP si el servidor puede, si no en JPG.
+ * El panel además las achica en el celular antes de subirlas (admin/admin.js).
+ * Si el servidor no tiene la extensión GD, se guarda la foto tal como llegó.
  */
 
 const CARPETA_FOTOS = 'img/productos';
+const LADO_MAXIMO = 1600;
 
 /** Ordena $_FILES['campo'] (con varias fotos) como una lista. Saltea los campos vacíos. */
 function fotos_subidas(string $campo): array
@@ -105,19 +107,30 @@ function enderezar($img, string $archivo, int $tipo)
     return $girada;
 }
 
-/** Guarda una copia de $img de $ancho px (o menos, si la original es más chica) como JPG. */
-function guardar_version($img, string $destino, int $ancho): void
+/** ¿Se puede guardar en WebP (como las fotos que ya tenía la página)? */
+function guarda_webp(): bool
+{
+    return function_exists('imagewebp') && (gd_info()['WebP Support'] ?? false);
+}
+
+/** Guarda $img achicada a LADO_MAXIMO (si es más grande), en WebP o JPG, sin metadatos. */
+function guardar_achicada($img, string $destino, bool $webp): void
 {
     $w = imagesx($img);
     $h = imagesy($img);
-    $nw = min($ancho, $w);
-    $nh = max(1, (int) round($h * $nw / $w));
+    $escala = min(1, LADO_MAXIMO / max($w, $h));
+    $nw = max(1, (int) round($w * $escala));
+    $nh = max(1, (int) round($h * $escala));
     $lienzo = imagecreatetruecolor($nw, $nh);
     // fondo blanco por si la foto es PNG con partes transparentes
     imagefill($lienzo, 0, 0, imagecolorallocate($lienzo, 255, 255, 255));
     imagecopyresampled($lienzo, $img, 0, 0, 0, 0, $nw, $nh, $w, $h);
-    imageinterlace($lienzo, true);
-    $ok = imagejpeg($lienzo, $destino, 82);
+    if ($webp) {
+        $ok = imagewebp($lienzo, $destino, 82);
+    } else {
+        imageinterlace($lienzo, true);
+        $ok = imagejpeg($lienzo, $destino, 84);
+    }
     liberar_imagen($lienzo);
     if (!$ok) {
         throw new RuntimeException('el servidor no pudo guardarla. Revisá los permisos de la carpeta img/productos.');
@@ -126,7 +139,7 @@ function guardar_version($img, string $destino, int $ancho): void
 }
 
 /**
- * Guarda una foto subida y devuelve su ruta, ej. "img/productos/conjunto-lila-a1b2c3-960.jpg".
+ * Guarda una foto subida y devuelve su ruta, ej. "img/productos/conjunto-ambar-a1b2c3.webp".
  * Si algo falla, tira RuntimeException con el motivo (para mostrarle a la persona).
  */
 function guardar_foto(array $archivo, string $prefijo): string
@@ -166,17 +179,17 @@ function guardar_foto(array $archivo, string $prefijo): string
         $img = abrir_imagen($archivo['tmp_name'], $tipo);
         if ($img) {
             $img = enderezar($img, $archivo['tmp_name'], $tipo);
+            $webp = guarda_webp();
+            $nombre = $base . ($webp ? '.webp' : '.jpg');
             try {
-                guardar_version($img, "$carpeta/$base-960.jpg", 960);
-                guardar_version($img, "$carpeta/$base-500.jpg", 500);
+                guardar_achicada($img, "$carpeta/$nombre", $webp);
             } catch (RuntimeException $ex) {
-                @unlink("$carpeta/$base-960.jpg");
-                @unlink("$carpeta/$base-500.jpg");
+                @unlink("$carpeta/$nombre");
                 throw $ex;
             } finally {
                 liberar_imagen($img);
             }
-            return CARPETA_FOTOS . "/$base-960.jpg";
+            return CARPETA_FOTOS . '/' . $nombre;
         }
     }
 
@@ -189,19 +202,20 @@ function guardar_foto(array $archivo, string $prefijo): string
     return CARPETA_FOTOS . '/' . $nombre;
 }
 
-/** Borra del disco una foto subida desde el panel (y su versión chica). Las fotos de muestra no se tocan. */
+/** Borra del disco una foto de img/productos, si ningún producto la sigue usando. */
 function borrar_archivo_foto(string $ruta): void
 {
     if (strpos($ruta, CARPETA_FOTOS . '/') !== 0) {
         return;
     }
     $nombre = basename($ruta);
-    if (!preg_match('/^[a-z0-9-]+\.(jpg|png|webp)$/', $nombre)) {
+    if (!preg_match('/^[A-Za-z0-9_-]+\.(jpe?g|png|webp)$/', $nombre)) {
         return;
     }
-    $carpeta = RAIZ . '/' . CARPETA_FOTOS;
-    @unlink("$carpeta/$nombre");
-    if (preg_match('/^(.+)-960\.jpg$/', $nombre, $m)) {
-        @unlink("$carpeta/{$m[1]}-500.jpg");
+    $c = db()->prepare('SELECT COUNT(*) FROM producto_fotos WHERE ruta = ?');
+    $c->execute([$ruta]);
+    if ((int) $c->fetchColumn() > 0) {
+        return;
     }
+    @unlink(RAIZ . '/' . CARPETA_FOTOS . '/' . $nombre);
 }

@@ -2,32 +2,52 @@
 require __DIR__ . '/../includes/admin.php';
 exigir_login();
 
+/** Lee y revisa nombre, nombre corto y dibujo. Devuelve el error, o '' si está todo bien. */
+function leer_categoria(): array
+{
+    $c = [
+        'nombre' => limpiar_texto($_POST['nombre'] ?? ''),
+        'corto'  => limpiar_texto($_POST['corto'] ?? ''),
+        'dibujo' => (string) ($_POST['dibujo'] ?? ''),
+    ];
+    $error = '';
+    if ($c['nombre'] === '') {
+        $error = 'Escribí el nombre de la categoría.';
+    } elseif (largo($c['nombre']) > 40) {
+        $error = 'El nombre es muy largo (hasta 40 letras).';
+    } elseif (largo($c['corto']) > 20) {
+        $error = 'El nombre corto es muy largo (hasta 20 letras): es el que va en el círculo.';
+    } elseif (!isset(DIBUJOS[$c['dibujo']])) {
+        $error = 'Elegí un dibujo.';
+    }
+    if ($c['corto'] === '') {
+        $c['corto'] = $c['nombre'];
+    }
+    return [$c, $error];
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verificar_csrf();
     $accion = (string) ($_POST['accion'] ?? '');
     $id = (string) ($_POST['id'] ?? '');
-    $nombre = limpiar_texto($_POST['nombre'] ?? '');
     $pdo = db();
 
-    if ($accion === 'crear' || $accion === 'renombrar') {
-        if ($nombre === '') {
-            avisar('error', 'Escribí el nombre de la categoría.');
+    if ($accion === 'crear' || $accion === 'guardar') {
+        [$c, $error] = leer_categoria();
+        if ($error !== '') {
+            avisar('error', $error);
             redirigir('categorias.php');
         }
-        if (largo($nombre) > 120) {
-            avisar('error', 'El nombre es muy largo (hasta 120 letras).');
-            redirigir('categorias.php');
+        if ($accion === 'crear') {
+            $orden = (int) $pdo->query('SELECT COALESCE(MAX(orden), -1) + 1 FROM categorias')->fetchColumn();
+            $pdo->prepare('INSERT INTO categorias (id, nombre, corto, dibujo, orden) VALUES (?, ?, ?, ?, ?)')
+                ->execute([id_categoria_libre($c['nombre']), $c['nombre'], $c['corto'], $c['dibujo'], $orden]);
+            avisar('ok', 'Se agregó la categoría "' . $c['nombre'] . '".');
+        } else {
+            $pdo->prepare('UPDATE categorias SET nombre = ?, corto = ?, dibujo = ? WHERE id = ?')
+                ->execute([$c['nombre'], $c['corto'], $c['dibujo'], $id]);
+            avisar('ok', 'Se guardó "' . $c['nombre'] . '".');
         }
-    }
-
-    if ($accion === 'crear') {
-        $orden = (int) $pdo->query('SELECT COALESCE(MAX(orden), -1) + 1 FROM categorias')->fetchColumn();
-        $pdo->prepare('INSERT INTO categorias (id, nombre, orden) VALUES (?, ?, ?)')
-            ->execute([id_categoria_libre($nombre), $nombre, $orden]);
-        avisar('ok', 'Se agregó la categoría "' . $nombre . '".');
-    } elseif ($accion === 'renombrar') {
-        $pdo->prepare('UPDATE categorias SET nombre = ? WHERE id = ?')->execute([$nombre, $id]);
-        avisar('ok', 'Se guardó el nombre "' . $nombre . '".');
     } elseif ($accion === 'subir' || $accion === 'bajar') {
         mover_fila('categorias', 'orden, nombre', $id, $accion);
     } elseif ($accion === 'borrar') {
@@ -43,6 +63,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirigir('categorias.php');
 }
 
+function opciones_dibujo(string $elegido): string
+{
+    $html = '';
+    foreach (DIBUJOS as $valor => $texto) {
+        $html .= '<option value="' . e($valor) . '"' . ($valor === $elegido ? ' selected' : '') . '>' . e($texto) . '</option>';
+    }
+    return $html;
+}
+
 $cats = categorias();
 $cuenta = productos_por_categoria();
 $total = count($cats);
@@ -52,24 +81,38 @@ cabecera_admin('Categorías', 'categorias');
 <div class="titulo">
   <h1>Categorías</h1>
 </div>
-<p class="intro">Aparecen en la tienda en este orden, como filtros del catálogo y en la lista de categorías. Las que no tienen productos a la vista no se muestran.</p>
+<p class="intro">Aparecen en la página en este orden: en los círculos de arriba (como los destacados de Instagram) y en los filtros del catálogo. El dibujo es el del círculo y el de los productos que no tienen foto.</p>
 
 <?php if ($cats): ?>
 <ol class="lista">
   <?php foreach ($cats as $i => $c):
       $n = $cuenta[$c['id']] ?? 0;
-      $campo = 'cat-' . $i;
+      $f = 'cat-' . $i;
   ?>
-  <li class="fila fila--cat">
-    <form method="post" class="cat-nombre">
+  <li class="tarjeta">
+    <form method="post" class="formulario">
       <?= campo_csrf() ?>
-      <input type="hidden" name="accion" value="renombrar">
+      <input type="hidden" name="accion" value="guardar">
       <input type="hidden" name="id" value="<?= e($c['id']) ?>">
-      <label class="sr" for="<?= $campo ?>">Nombre de la categoría</label>
-      <input id="<?= $campo ?>" name="nombre" value="<?= e($c['nombre']) ?>" maxlength="120" required>
-      <button class="btn btn--chico" type="submit">Guardar<span class="sr"> nombre</span></button>
+      <div class="campos-2">
+        <div class="campo">
+          <label for="<?= $f ?>-nombre">Nombre</label>
+          <input id="<?= $f ?>-nombre" name="nombre" value="<?= e($c['nombre']) ?>" maxlength="40" required>
+        </div>
+        <div class="campo">
+          <label for="<?= $f ?>-corto">Nombre corto <span class="opcional">(el del círculo)</span></label>
+          <input id="<?= $f ?>-corto" name="corto" value="<?= e($c['corto']) ?>" maxlength="20">
+        </div>
+      </div>
+      <div class="campo">
+        <label for="<?= $f ?>-dibujo">Dibujo</label>
+        <select id="<?= $f ?>-dibujo" name="dibujo"><?= opciones_dibujo($c['dibujo']) ?></select>
+      </div>
+      <div class="acciones-form">
+        <button class="btn btn--chico btn--primario" type="submit">Guardar<span class="sr"> <?= e($c['nombre']) ?></span></button>
+        <span class="fila__meta"><?= $n === 1 ? '1 producto' : $n . ' productos' ?></span>
+      </div>
     </form>
-    <p class="fila__meta"><?= $n === 1 ? '1 producto' : $n . ' productos' ?></p>
     <div class="fila__acciones">
       <div class="orden">
         <form method="post">
@@ -93,12 +136,22 @@ cabecera_admin('Categorías', 'categorias');
 
 <section class="tarjeta">
   <h2>Nueva categoría</h2>
-  <form method="post" class="cat-nueva">
+  <form method="post" class="formulario">
     <?= campo_csrf() ?>
     <input type="hidden" name="accion" value="crear">
+    <div class="campos-2">
+      <div class="campo">
+        <label for="nueva-nombre">Nombre</label>
+        <input id="nueva-nombre" name="nombre" maxlength="40" required placeholder="Ej: Conjuntos sin aro">
+      </div>
+      <div class="campo">
+        <label for="nueva-corto">Nombre corto <span class="opcional">(el del círculo)</span></label>
+        <input id="nueva-corto" name="corto" maxlength="20" placeholder="Ej: Sin aro">
+      </div>
+    </div>
     <div class="campo">
-      <label for="nueva">Nombre</label>
-      <input id="nueva" name="nombre" maxlength="120" required placeholder="Ej.: Bodys">
+      <label for="nueva-dibujo">Dibujo</label>
+      <select id="nueva-dibujo" name="dibujo"><?= opciones_dibujo('sin-aro') ?></select>
     </div>
     <button class="btn btn--primario" type="submit">Agregar categoría</button>
   </form>

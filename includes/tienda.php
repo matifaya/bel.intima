@@ -1,28 +1,131 @@
 <?php
 /*
- * BEL INTIMMA: lectura y escritura de los datos de la tienda en la base.
+ * BEL INTIMMA: los datos de la tienda (base de datos) y cómo se arma la página.
+ *
+ * La página es la misma que estaba en Netlify: includes/pagina.html + css/ + js/.
+ * Lo que antes armaba scripts/preparar_publicacion.py a partir de la carpeta datos/,
+ * ahora lo arma PHP a partir de la base:
+ *   - renderizar_pagina(): includes/pagina.html con los textos ({{seccion.clave}}) puestos.
+ *   - datos_publicos(): window.TIENDA y window.PRODUCTOS, que lee js/app.js (ver datos.php).
  */
 
-const TALLES_COMUNES = ['85', '90', '95', '100', '105', '110', 'XS', 'S', 'M', 'L', 'XL', 'XXL'];
-const ETIQUETAS = ['', 'Nuevo', 'Oferta'];
-const MAX_FOTOS = 10;
+const MAX_FOTOS = 8;                                   // js/app.js muestra hasta 8
+const MAX_TALLES = 15;
+const MAX_COLORES = 12;
+const TALLES_NUEVO = ['S', 'M', 'L', 'XL', 'XXL'];     // con estos empieza un producto nuevo
+const ETIQUETAS_SUGERIDAS = ['Nuevo', 'Oferta', 'Últimos'];
+const DIBUJOS = [
+    'con-aro' => 'Corpiño con aro',
+    'sin-aro' => 'Bralette sin aro',
+    'pijama'  => 'Pijama',
+];
 
-/** Datos de la tienda (nombre, WhatsApp, redes). */
-function ajustes(): array
+/* ---------------------------------------------------------------------------
+ * Ajustes: datos de la tienda, guía de talles, preguntas y textos
+ * ------------------------------------------------------------------------- */
+
+/** Lo que tenía la página en Netlify. Sirve de valor por defecto si a la base le falta algo. */
+function datos_iniciales(): array
 {
-    $porDefecto = ['nombre' => 'BEL INTIMMA', 'whatsapp' => '', 'instagram' => '', 'tiktok' => ''];
-    $filas = db()->query('SELECT clave, valor FROM ajustes')->fetchAll(PDO::FETCH_KEY_PAIR);
-    return array_merge($porDefecto, $filas);
+    static $datos = null;
+    if ($datos === null) {
+        $datos = json_decode((string) @file_get_contents(__DIR__ . '/datos-iniciales.json'), true);
+        if (!is_array($datos)) {
+            throw new RuntimeException('No se pudo leer includes/datos-iniciales.json.');
+        }
+    }
+    return $datos;
 }
 
-function guardar_ajuste(string $clave, string $valor): void
+/** Todas las filas de la tabla ajustes: ['nombre' => 'Bel Intimma', 'avisos' => '[...]', ...] */
+function ajustes(bool $recargar = false): array
 {
-    db()->prepare('REPLACE INTO ajustes (clave, valor) VALUES (?, ?)')->execute([$clave, $valor]);
+    static $filas = null;
+    if ($filas === null || $recargar) {
+        $filas = db()->query('SELECT clave, valor FROM ajustes')->fetchAll(PDO::FETCH_KEY_PAIR);
+    }
+    return $filas;
 }
+
+/** Guarda un ajuste. Las listas y los objetos se guardan como JSON. */
+function guardar_ajuste(string $clave, $valor): void
+{
+    $texto = is_string($valor) ? $valor : json_texto($valor);
+    db()->prepare('REPLACE INTO ajustes (clave, valor) VALUES (?, ?)')->execute([$clave, $texto]);
+    ajustes(true);
+}
+
+/** Un ajuste guardado como JSON. Si no está o está roto, el valor por defecto. */
+function ajuste_json(string $clave, array $porDefecto): array
+{
+    $aj = ajustes();
+    if (!isset($aj[$clave])) {
+        return $porDefecto;
+    }
+    $valor = json_decode($aj[$clave], true);
+    return is_array($valor) ? $valor : $porDefecto;
+}
+
+/** Contacto, pagos y entregas, con el mismo formato que tenía datos/tienda.json. */
+function tienda(): array
+{
+    $base = datos_iniciales()['tienda'];
+    $aj = ajustes();
+    $texto = function (string $clave) use ($aj, $base): string {
+        return (string) ($aj[$clave] ?? ($base[$clave] ?? ''));
+    };
+    return [
+        'nombre'                 => $texto('nombre'),
+        'whatsapp'               => $texto('whatsapp'),
+        'instagram'              => $texto('instagram'),
+        'tiktok'                 => $texto('tiktok'),
+        'zona'                   => $texto('zona'),
+        'avisos'                 => array_values(ajuste_json('avisos', $base['avisos'])),
+        'descuentoTransferencia' => (int) ($aj['descuentoTransferencia'] ?? $base['descuentoTransferencia']),
+        'mediosDePago'           => array_values(ajuste_json('mediosDePago', $base['mediosDePago'])),
+        'entregas'               => array_values(ajuste_json('entregas', $base['entregas'])),
+    ];
+}
+
+/** Guía de talles: ['nota' => '...', 'tablas' => [['titulo', 'columnas', 'filas' => [['talle', 'medidas']]]]] */
+function guia_talles(): array
+{
+    $g = ajuste_json('talles', datos_iniciales()['talles']);
+    return ['nota' => (string) ($g['nota'] ?? ''), 'tablas' => array_values((array) ($g['tablas'] ?? []))];
+}
+
+/** Preguntas frecuentes: [['pregunta' => '...', 'respuesta' => '...'], ...] */
+function preguntas(): array
+{
+    return array_values(ajuste_json('preguntas', datos_iniciales()['preguntas']));
+}
+
+/**
+ * Los textos de la página por sección: ['inicio' => ['titulo' => '...', ...], ...].
+ * Lo guardado en la base pisa a los textos originales, clave por clave: si en el futuro
+ * la página usa un texto nuevo, aparece con su valor original hasta que lo cambien.
+ */
+function textos(): array
+{
+    $salida = [];
+    foreach (datos_iniciales()['textos'] as $seccion => $originales) {
+        $guardados = ajuste_json('textos.' . $seccion, []);
+        foreach ($originales as $clave => $original) {
+            $g = $guardados[$clave] ?? null;
+            $mismoTipo = is_string($original) ? is_string($g) : is_array($g);
+            $salida[$seccion][$clave] = $mismoTipo ? $g : $original;
+        }
+    }
+    return $salida;
+}
+
+/* ---------------------------------------------------------------------------
+ * Categorías y productos
+ * ------------------------------------------------------------------------- */
 
 function categorias(): array
 {
-    return db()->query('SELECT id, nombre, orden FROM categorias ORDER BY orden, nombre')->fetchAll();
+    return db()->query('SELECT id, nombre, corto, dibujo, orden FROM categorias ORDER BY orden, nombre')->fetchAll();
 }
 
 /** Cuántos productos tiene cada categoría: ['sin-aro' => 3, ...] */
@@ -49,24 +152,53 @@ function fotos_de(array $idsProductos): array
     return $salida;
 }
 
+/** [{"talle": "M", "agotado": false}, ...] guardado en la base -> lista prolija */
+function talles_desde_json($texto): array
+{
+    $salida = [];
+    foreach ((array) json_decode((string) $texto, true) as $t) {
+        if (is_array($t) && isset($t['talle']) && is_scalar($t['talle'])) {
+            $salida[] = ['talle' => (string) $t['talle'], 'agotado' => !empty($t['agotado'])];
+        }
+    }
+    return $salida;
+}
+
+/** [{"color": "Negro", "agotado": false, "tallesAgotados": ["M"]}, ...] guardado en la base -> lista prolija */
+function colores_desde_json($texto): array
+{
+    $salida = [];
+    foreach ((array) json_decode((string) $texto, true) as $c) {
+        if (is_array($c) && isset($c['color']) && is_scalar($c['color'])) {
+            $salida[] = [
+                'color'          => (string) $c['color'],
+                'agotado'        => !empty($c['agotado']),
+                'tallesAgotados' => array_values(array_map('strval', array_filter((array) ($c['tallesAgotados'] ?? []), 'is_scalar'))),
+            ];
+        }
+    }
+    return $salida;
+}
+
 /** Prepara una fila de la tabla productos para usarla en PHP. */
 function armar_producto(array $fila, array $fotos): array
 {
     $fila['id'] = (int) $fila['id'];
     $fila['precio'] = (int) $fila['precio'];
-    $fila['sin_stock'] = (bool) $fila['sin_stock'];
-    $fila['visible'] = (bool) $fila['visible'];
+    $fila['precio_antes'] = $fila['precio_antes'] === null ? null : (int) $fila['precio_antes'];
+    $fila['agotado'] = (bool) $fila['agotado'];
+    $fila['disponible'] = (bool) $fila['disponible'];
     $fila['orden'] = (int) $fila['orden'];
-    $fila['talles'] = lista_desde_json($fila['talles']);
-    $fila['colores'] = lista_desde_json($fila['colores']);
+    $fila['talles'] = talles_desde_json($fila['talles']);
+    $fila['colores'] = colores_desde_json($fila['colores']);
     $fila['fotos'] = $fotos;
     return $fila;
 }
 
 /** Todos los productos, en el orden en que se muestran. */
-function productos(bool $soloVisibles = false): array
+function productos(bool $soloDisponibles = false): array
 {
-    $sql = 'SELECT * FROM productos' . ($soloVisibles ? ' WHERE visible = 1' : '') . ' ORDER BY orden, id DESC';
+    $sql = 'SELECT * FROM productos' . ($soloDisponibles ? ' WHERE disponible = 1' : '') . ' ORDER BY orden, id';
     $filas = db()->query($sql)->fetchAll();
     $fotos = fotos_de(array_column($filas, 'id'));
     $salida = [];
@@ -99,10 +231,13 @@ function precio_desde_texto(string $texto): ?int
     return (int) $digitos;
 }
 
-/** Un código único para el producto, usado por el carrito: "conjunto-lila", "conjunto-lila-2"... */
+/**
+ * El código del producto: es su id en la página (el link para compartirlo y el pedido
+ * guardado en el celular de la clienta). "Conjunto Ámbar" -> "conjunto-ambar", "conjunto-ambar-2"...
+ */
 function codigo_libre(string $nombre): string
 {
-    $base = slug($nombre, 70);
+    $base = slug($nombre, 50);
     $codigo = $base;
     $consulta = db()->prepare('SELECT COUNT(*) FROM productos WHERE codigo = ?');
     for ($n = 2; ; $n++) {
@@ -156,101 +291,145 @@ function mover_fila(string $tabla, string $orden, $id, string $direccion): void
     $pdo->commit();
 }
 
-/** "https://instagram.com/bel.intimma" -> "@bel.intimma" */
-function usuario_red(string $url): string
+/** WhatsApp de Argentina como lo pide wa.me: 549 + código de área sin 0 + número sin 15 (igual que el panel anterior). */
+function whatsapp_valido(string $numero): bool
 {
-    if (preg_match('~/@?([A-Za-z0-9._]+)/?(?:\?.*)?$~', $url, $m)) {
-        return '@' . $m[1];
-    }
-    return $url;
-}
-
-/** Acepta "@usuario", "usuario" o el link completo, y devuelve el link ('' si está vacío, null si no es válido). */
-function link_red(string $texto, string $red): ?string
-{
-    $t = trim($texto);
-    if ($t === '') {
-        return '';
-    }
-    if (preg_match('~^https?://~i', $t)) {
-        return filter_var($t, FILTER_VALIDATE_URL) ? $t : null;
-    }
-    $usuario = ltrim($t, '@');
-    if (!preg_match('/^[A-Za-z0-9._]{1,40}$/', $usuario)) {
-        return null;
-    }
-    return $red === 'tiktok' ? 'https://www.tiktok.com/@' . $usuario : 'https://instagram.com/' . $usuario;
-}
-
-/** Para el formulario: "@usuario" si el link es el de siempre; si es otro link, el link entero. */
-function red_para_mostrar(string $url, string $red): string
-{
-    if ($url === '') {
-        return '';
-    }
-    $usuario = usuario_red($url);
-    return link_red($usuario, $red) === $url ? $usuario : $url;
+    return (bool) preg_match('/^549\d{8,12}$/', $numero);
 }
 
 /**
- * Lo que necesita la página pública: el mismo formato que tenía productos.json,
- * así js/tienda.js lo usa sin cambios.
+ * Acepta "@usuario", "usuario" o el link del perfil y devuelve el usuario solo
+ * (como lo usa la página). null si no es válido.
+ */
+function usuario_de_red(string $texto): ?string
+{
+    $t = trim($texto);
+    if (preg_match('~^(?:https?://)?(?:www\.|m\.)?(?:instagram\.com|tiktok\.com)/@?([A-Za-z0-9._]+)/?(?:[?#].*)?$~i', $t, $m)) {
+        $t = $m[1];
+    }
+    $t = ltrim($t, '@');
+    return preg_match('/^[A-Za-z0-9._]{1,30}$/', $t) ? $t : null;
+}
+
+/* ---------------------------------------------------------------------------
+ * La página pública
+ * ------------------------------------------------------------------------- */
+
+/**
+ * window.TIENDA y window.PRODUCTOS, con el mismo formato que armaba
+ * scripts/preparar_publicacion.py en js/datos.js. js/app.js vuelve a revisar todo.
  */
 function datos_publicos(): array
 {
-    $aj = ajustes();
-    $productos = productos(true);
+    $tienda = tienda();
+    $tienda['categorias'] = array_map(function ($c) {
+        return ['id' => $c['id'], 'nombre' => $c['nombre'], 'corto' => $c['corto'], 'dibujo' => $c['dibujo']];
+    }, categorias());
+    $tienda['talles'] = guia_talles();
+    $tienda['preguntas'] = preguntas();
+    $tienda['textos'] = textos();
 
-    $usadas = [];
     $lista = [];
-    foreach ($productos as $p) {
-        $usadas[$p['categoria_id']] = true;
-        $lista[] = [
-            'id'        => $p['codigo'],
-            'nombre'    => $p['nombre'],
-            'categoria' => $p['categoria_id'],
-            'precio'    => $p['precio'],
-            'talles'    => $p['talles'],
-            'colores'   => $p['colores'],
-            'etiqueta'  => $p['etiqueta'],
-            'sinStock'  => $p['sin_stock'],
-            'fotos'     => array_column($p['fotos'], 'ruta'),
-            'alt'       => $p['alt'] !== '' ? $p['alt'] : $p['nombre'],
-        ];
-    }
-
-    // solo las categorías que tienen algún producto a la vista
-    $cats = [];
-    foreach (categorias() as $c) {
-        if (isset($usadas[$c['id']])) {
-            $cats[] = ['id' => $c['id'], 'nombre' => $c['nombre']];
-        }
-    }
-
-    return [
-        'tienda' => [
-            'nombre'    => $aj['nombre'],
-            'whatsapp'  => $aj['whatsapp'],
-            'instagram' => $aj['instagram'],
-            'tiktok'    => $aj['tiktok'],
-        ],
-        'categorias' => $cats,
-        'productos'  => $lista,
-    ];
-}
-
-/** "desde $12.900" por categoría, con el precio más bajo de lo que tiene stock. */
-function precios_desde(array $datos): array
-{
-    $salida = [];
-    foreach ($datos['categorias'] as $c) {
-        $precios = [];
-        foreach ($datos['productos'] as $p) {
-            if ($p['categoria'] === $c['id'] && !$p['sinStock']) {
-                $precios[] = $p['precio'];
+    foreach (productos(true) as $p) {
+        $sinStockPorColor = [];
+        foreach ($p['colores'] as $c) {
+            if ($c['tallesAgotados']) {
+                $sinStockPorColor[$c['color']] = $c['tallesAgotados'];
             }
         }
-        $salida[$c['id']] = $precios ? 'desde ' . pesos(min($precios)) : 'Consultá';
+        $lista[] = [
+            'id'               => $p['codigo'],
+            'nombre'           => $p['nombre'],
+            'categoria'        => $p['categoria_id'],
+            'precio'           => $p['precio'],
+            'precioAntes'      => $p['precio_antes'],
+            'talles'           => array_column($p['talles'], 'talle'),
+            'tallesAgotados'   => array_column(array_filter($p['talles'], function ($t) { return $t['agotado']; }), 'talle'),
+            'colores'          => array_column($p['colores'], 'color'),
+            'coloresAgotados'  => array_column(array_filter($p['colores'], function ($c) { return $c['agotado']; }), 'color'),
+            'sinStockPorColor' => (object) $sinStockPorColor,
+            'fotos'            => array_column($p['fotos'], 'ruta'),
+            'descripcion'      => $p['descripcion'],
+            'etiqueta'         => $p['etiqueta'],
+            'agotado'          => $p['agotado'],
+            'disponible'       => true,
+        ];
     }
-    return $salida;
+    return ['tienda' => $tienda, 'productos' => $lista];
+}
+
+/** Igual que limpiar_texto() de preparar_publicacion.py: sin caracteres de control, espacios colapsados, hasta 400 letras. */
+function texto_plano($valor, int $max = 400): string
+{
+    $t = preg_replace('/[\x{0}-\x{1f}\x{7f}-\x{9f}\x{2028}\x{2029}]/u', ' ', (string) $valor);
+    $t = $t === null ? '' : preg_replace('/\s+/u', ' ', $t);
+    $t = trim((string) $t);
+    return preg_match('/^.{0,' . $max . '}/us', $t, $m) ? $m[0] : '';
+}
+
+/** Escapa para HTML igual que html.escape() de Python (así la página queda idéntica a la de Netlify). */
+function escapar_html(string $texto): string
+{
+    return str_replace('&#039;', '&#x27;', htmlspecialchars($texto, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401, 'UTF-8'));
+}
+
+/**
+ * La página: includes/pagina.html con los textos del panel en lugar de cada {{seccion.clave}},
+ * el primer aviso en {{@aviso}} y los pasos de «Cómo comprar» en {{@pasos}}.
+ */
+function renderizar_pagina(): string
+{
+    $tienda = tienda();
+    $textos = textos();
+    $variables = [
+        'tienda' => $tienda['nombre'] !== '' ? $tienda['nombre'] : 'Bel Intimma',
+        'zona'   => $tienda['zona'],
+        'año'    => date('Y'),
+    ];
+    $escapar = function ($valor) use ($variables): string {
+        // las {variables} se reemplazan después de escapar, con su valor también escapado
+        return (string) preg_replace_callback('/\{(tienda|zona|año)\}/u', function ($m) use ($variables) {
+            return escapar_html($variables[$m[1]]);
+        }, escapar_html(texto_plano($valor)));
+    };
+
+    $avisos = array_values(array_filter($tienda['avisos'], function ($a) {
+        return is_string($a) && trim($a) !== '';
+    }));
+    $pasos = array_values(array_filter((array) ($textos['pasos']['lista'] ?? []), function ($x) {
+        return is_array($x) && trim((string) ($x['titulo'] ?? '')) !== '';
+    }));
+    $htmlPasos = implode("\n", array_map(function ($x) use ($escapar) {
+        return "            <li>\n              <h3>" . $escapar($x['titulo'] ?? '') . "</h3>\n"
+            . '              <p>' . $escapar($x['texto'] ?? '') . "</p>\n            </li>";
+    }, array_slice($pasos, 0, 8)));
+
+    $plantilla = (string) file_get_contents(__DIR__ . '/pagina.html');
+    return (string) preg_replace_callback('/\{\{(?:([a-z]+)\.([A-Za-z]+)|@(aviso|pasos))\}\}/', function ($m) use ($textos, $escapar, $avisos, $htmlPasos) {
+        if (($m[3] ?? '') === 'aviso') {
+            return $avisos ? $escapar($avisos[0]) : '';
+        }
+        if (($m[3] ?? '') === 'pasos') {
+            return $htmlPasos;
+        }
+        $valor = $textos[$m[1]][$m[2]] ?? '';
+        return is_string($valor) ? $escapar($valor) : '';
+    }, $plantilla);
+}
+
+/** Headers de seguridad de la página (los mismos que tenía en Netlify, archivo _headers). */
+function headers_pagina(): void
+{
+    $csp = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; "
+        . "connect-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; "
+        . "manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+    if (es_https()) {
+        $csp .= '; upgrade-insecure-requests';
+        header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
+    }
+    header('Content-Security-Policy: ' . $csp);
+    header('Cross-Origin-Opener-Policy: same-origin');
+    header('X-Frame-Options: DENY');
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
 }

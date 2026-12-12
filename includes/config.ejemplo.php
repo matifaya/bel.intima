@@ -19,10 +19,6 @@ return [
     'db_usuario' => 'belintimma',
     'db_clave'   => 'CAMBIAR-ESTA-CLAVE',
 
-    // Dirección pública de la página, sin barra final. Ej.: 'https://belintimma.com.ar'
-    // Se usa para la foto de vista previa en WhatsApp. Si la dejás vacía se detecta sola.
-    'url_sitio'  => '',
-
     // Zona horaria
     'zona_horaria' => 'America/Argentina/Buenos_Aires',
 

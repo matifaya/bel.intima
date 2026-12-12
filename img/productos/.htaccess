@@ -1,4 +1,4 @@
-# Acá solo se guardan las fotos que subís desde el panel: nunca se ejecuta código.
+# Acá solo se guardan las fotos de los productos: nunca se ejecuta código.
 <FilesMatch "\.(?i:php[0-9]?|phtml|phar|pht|cgi|pl|py|sh|htm|html|svg)$">
   <IfModule mod_authz_core.c>
     Require all denied

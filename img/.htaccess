@@ -1,0 +1,4 @@
+# Si alguien abre una imagen directamente, no puede ejecutar nada (igual que en Netlify).
+<IfModule mod_headers.c>
+  Header set Content-Security-Policy "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox"
+</IfModule>

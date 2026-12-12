@@ -2,20 +2,23 @@
 # Si tu servidor usa Nginx, mirá LEEME.md.
 
 DirectoryIndex index.php
+Options -Indexes
+
+AddType font/woff2 .woff2
+AddType image/webp .webp
+AddType image/svg+xml .svg
+AddType application/javascript .js
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
-
-  # las direcciones de la versión anterior (sin PHP) siguen andando
+  # la dirección vieja de la página sigue andando
   RewriteCond %{REQUEST_URI} ^(.*/)index\.html$
   RewriteRule ^index\.html$ %1 [R=301,L]
-  RewriteCond %{REQUEST_URI} ^(.*/)creditos\.html$
-  RewriteRule ^creditos\.html$ %1creditos.php [R=301,L]
 </IfModule>
 
 # archivos y carpetas internas: no se ven desde afuera
 RedirectMatch 404 /\.(?!well-known/)
-<FilesMatch "^(LEEME\.md)$">
+<FilesMatch "\.(md|sql)$">
   <IfModule mod_authz_core.c>
     Require all denied
   </IfModule>
@@ -25,7 +28,23 @@ RedirectMatch 404 /\.(?!well-known/)
   </IfModule>
 </FilesMatch>
 
+# Seguridad: los mismos headers que tenía la página en Netlify (archivo _headers).
+# La política de contenido (CSP) de la página y del panel la mandan index.php y el panel.
 <IfModule mod_headers.c>
-  Header always set X-Content-Type-Options "nosniff"
-  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header set X-Frame-Options "DENY"
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  Header set Permissions-Policy "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(), geolocation=(), gyroscope=(), hid=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), usb=(), xr-spatial-tracking=()"
+  Header set Cross-Origin-Resource-Policy "same-origin"
+  Header set X-Permitted-Cross-Domain-Policies "none"
+  Header set Strict-Transport-Security "max-age=31536000; includeSubDomains" "expr=%{HTTPS} == 'on'"
+
+  # Caché: estilos y código, que el navegador pregunte si hay una versión nueva;
+  # las fuentes y Three.js no cambian, se guardan por un año.
+  <FilesMatch "\.(css|js)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "(\.woff2|^three-seda\.min\.js)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
 </IfModule>

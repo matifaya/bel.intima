@@ -1,0 +1,833 @@
+{
+  "_nota": "Qué textos se editan en Panel > Textos de la página, con sus etiquetas. Lo usa admin/textos.php.",
+  "secciones": [
+    {
+      "id": "inicio",
+      "titulo": "Inicio (arriba de todo)",
+      "campos": [
+        {
+          "clave": "titulo",
+          "etiqueta": "Título grande",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "La primera parte que se ve al entrar."
+        },
+        {
+          "clave": "bajada",
+          "etiqueta": "Texto debajo del título",
+          "tipo": "text",
+          "max": 300
+        },
+        {
+          "clave": "botonCatalogo",
+          "etiqueta": "Botón principal",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "Lleva al catálogo."
+        },
+        {
+          "clave": "botonComoComprar",
+          "etiqueta": "Botón secundario",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "Lleva a «Cómo comprar»."
+        }
+      ]
+    },
+    {
+      "id": "encabezado",
+      "titulo": "Encabezado y menú",
+      "campos": [
+        {
+          "clave": "logo",
+          "etiqueta": "Logo (texto)",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "La barra de arriba (con el logo y «Tu pedido») y el menú del celular."
+        },
+        {
+          "clave": "linkCatalogo",
+          "etiqueta": "Link «Catálogo» (compu)",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "linkComoComprar",
+          "etiqueta": "Link «Cómo comprar» (compu)",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "linkTalles",
+          "etiqueta": "Link «Talles» (compu)",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "linkPreguntas",
+          "etiqueta": "Link «Preguntas» (compu)",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "botonPedido",
+          "etiqueta": "Botón del pedido",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "Al lado de la bolsita."
+        },
+        {
+          "clave": "menuCatalogo",
+          "etiqueta": "Menú del celular: catálogo",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "menuComoComprar",
+          "etiqueta": "Menú del celular: cómo comprar",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "menuTalles",
+          "etiqueta": "Menú del celular: talles",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "menuPagos",
+          "etiqueta": "Menú del celular: pagos",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "menuPreguntas",
+          "etiqueta": "Menú del celular: preguntas",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "menuWhatsapp",
+          "etiqueta": "Menú del celular: botón de WhatsApp",
+          "tipo": "string",
+          "max": 160
+        }
+      ]
+    },
+    {
+      "id": "catalogo",
+      "titulo": "Catálogo",
+      "campos": [
+        {
+          "clave": "circuloTalles",
+          "etiqueta": "Círculo «Talles»",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "Los círculos de arriba, los filtros y las tarjetas de productos.\\nLos círculos de categorías salen de «Categorías». Estos son los tres de información."
+        },
+        {
+          "clave": "circuloPagos",
+          "etiqueta": "Círculo «Pagos»",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "circuloPreguntas",
+          "etiqueta": "Círculo «Preguntas»",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "titulo",
+          "etiqueta": "Título",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "etiquetaSinStock",
+          "etiqueta": "Etiqueta de producto sin stock",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "Se ve sobre la foto de los productos marcados «Sin stock (todo el producto)»."
+        },
+        {
+          "clave": "filtroTodo",
+          "etiqueta": "Filtro para ver todo",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "cantidadUno",
+          "etiqueta": "Cantidad (uno)",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "{n} es el número."
+        },
+        {
+          "clave": "cantidadVarios",
+          "etiqueta": "Cantidad (varios)",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "{n} es el número."
+        },
+        {
+          "clave": "rangoTalles",
+          "etiqueta": "Talles en la tarjeta",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "Ej: «S al XL». {desde} y {hasta} son el primer y el último talle."
+        },
+        {
+          "clave": "precioNota",
+          "etiqueta": "Aclaración al lado del precio",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "Texto chiquito al lado del precio de lista. Solo se ve si hay descuento por transferencia (Datos de la tienda)."
+        },
+        {
+          "clave": "precioTransferencia",
+          "etiqueta": "Precio con transferencia",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "Solo se ve si hay descuento. {precio} es el precio con descuento."
+        },
+        {
+          "clave": "vacio",
+          "etiqueta": "Categoría sin productos",
+          "tipo": "text",
+          "max": 300
+        }
+      ]
+    },
+    {
+      "id": "ficha",
+      "titulo": "Ficha de producto",
+      "campos": [
+        {
+          "clave": "talle",
+          "etiqueta": "Título «Talle»",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "Lo que se ve al tocar un producto."
+        },
+        {
+          "clave": "linkGuia",
+          "etiqueta": "Link a la guía de talles",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "color",
+          "etiqueta": "Título «Color»",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "errorTalle",
+          "etiqueta": "Aviso si no eligió talle",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "talleSinStock",
+          "etiqueta": "Talle o color sin stock (lectores de pantalla)",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "No se ve: los lectores de pantalla lo leen después del talle o color tachado (ej: «M, sin stock»)."
+        },
+        {
+          "clave": "sinStock",
+          "etiqueta": "Aviso si no queda stock",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "Reemplaza al botón «Agregar al pedido» cuando no queda ninguna combinación de talle y color con stock."
+        },
+        {
+          "clave": "errorColor",
+          "etiqueta": "Aviso si no eligió color",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "agregar",
+          "etiqueta": "Botón para agregar",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "agregado",
+          "etiqueta": "Aviso al agregar",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "{producto} es el nombre, con el talle y el color."
+        },
+        {
+          "clave": "verPedido",
+          "etiqueta": "Botón del aviso",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "compartir",
+          "etiqueta": "Botón compartir",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "compartirTexto",
+          "etiqueta": "Texto al compartir",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "Lo que acompaña al link cuando la clienta comparte."
+        },
+        {
+          "clave": "linkCopiado",
+          "etiqueta": "Aviso de link copiado",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "consultar",
+          "etiqueta": "Link de consulta",
+          "tipo": "string",
+          "max": 160
+        }
+      ]
+    },
+    {
+      "id": "pasos",
+      "titulo": "Cómo comprar",
+      "campos": [
+        {
+          "clave": "titulo",
+          "etiqueta": "Título",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "La franja rosa con los pasos numerados."
+        },
+        {
+          "clave": "lista",
+          "etiqueta": "Pasos",
+          "tipo": "list",
+          "ayuda": "Se numeran solos, en este orden.",
+          "minItems": 1,
+          "maxItems": 8
+        }
+      ]
+    },
+    {
+      "id": "info",
+      "titulo": "Talles, pagos y entregas",
+      "campos": [
+        {
+          "clave": "tallesTitulo",
+          "etiqueta": "Título de la guía de talles",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "Los títulos de esas secciones. Las tablas, los medios de pago y las entregas se cargan en «Datos de la tienda»."
+        },
+        {
+          "clave": "columnaTalle",
+          "etiqueta": "Primera columna de las tablas",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "pagosTitulo",
+          "etiqueta": "Título de pagos y entregas",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "mediosTitulo",
+          "etiqueta": "Subtítulo de medios de pago",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "notaDescuento",
+          "etiqueta": "Aviso del descuento",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "Solo se ve si hay descuento. {descuento} es el número."
+        },
+        {
+          "clave": "entregasTitulo",
+          "etiqueta": "Subtítulo de entregas",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "preguntasTitulo",
+          "etiqueta": "Título de preguntas frecuentes",
+          "tipo": "string",
+          "max": 160
+        }
+      ]
+    },
+    {
+      "id": "redes",
+      "titulo": "Redes y pie de página",
+      "campos": [
+        {
+          "clave": "titulo",
+          "etiqueta": "Título de la franja",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "La franja de Instagram y TikTok y el final de la página."
+        },
+        {
+          "clave": "texto",
+          "etiqueta": "Texto de la franja",
+          "tipo": "text",
+          "max": 300
+        },
+        {
+          "clave": "botonInstagram",
+          "etiqueta": "Botón de Instagram",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "botonTiktok",
+          "etiqueta": "Botón de TikTok",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "pieLogo",
+          "etiqueta": "Logo del pie (texto)",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "pieDato",
+          "etiqueta": "Frase del pie",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "{zona} es la zona de «Datos de la tienda»."
+        },
+        {
+          "clave": "pieWhatsapp",
+          "etiqueta": "Link de WhatsApp",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "pieInstagram",
+          "etiqueta": "Link de Instagram",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "pieTiktok",
+          "etiqueta": "Link de TikTok",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "pieDerechos",
+          "etiqueta": "Derechos",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "{año} es el año actual y {tienda} el nombre de la tienda."
+        }
+      ]
+    },
+    {
+      "id": "pedido",
+      "titulo": "Pedido",
+      "campos": [
+        {
+          "clave": "titulo",
+          "etiqueta": "Título",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "La hoja de «Tu pedido», la barra del celular y los avisos."
+        },
+        {
+          "clave": "vacio",
+          "etiqueta": "Pedido vacío",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "vacioNota",
+          "etiqueta": "Ayuda del pedido vacío",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "irCatalogo",
+          "etiqueta": "Botón del pedido vacío",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "prendaUna",
+          "etiqueta": "Cantidad (una)",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "{n} es el número."
+        },
+        {
+          "clave": "prendasVarias",
+          "etiqueta": "Cantidad (varias)",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "{n} es el número."
+        },
+        {
+          "clave": "barraBoton",
+          "etiqueta": "Botón de la barra del celular",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "itemTalle",
+          "etiqueta": "Talle de cada prenda",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "quitar",
+          "etiqueta": "Botón quitar",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "quitado",
+          "etiqueta": "Aviso al quitar",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "deshacer",
+          "etiqueta": "Botón deshacer",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "nombre",
+          "etiqueta": "Campo nombre",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "nombreEjemplo",
+          "etiqueta": "Ejemplo del nombre",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "Se ve en gris dentro del campo."
+        },
+        {
+          "clave": "nombreError",
+          "etiqueta": "Aviso si falta el nombre",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "entrega",
+          "etiqueta": "Título de la entrega",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "zona",
+          "etiqueta": "Campo localidad",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "Aparece si eligen una entrega que pide dirección."
+        },
+        {
+          "clave": "zonaEjemplo",
+          "etiqueta": "Ejemplo de la localidad",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "pago",
+          "etiqueta": "Campo de pago",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "total",
+          "etiqueta": "Total",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "totalDescuento",
+          "etiqueta": "Total con descuento",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "Solo se ve si hay descuento."
+        },
+        {
+          "clave": "enviar",
+          "etiqueta": "Botón de enviar",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "aclaracion",
+          "etiqueta": "Aclaración debajo del botón",
+          "tipo": "text",
+          "max": 300
+        },
+        {
+          "clave": "enviado",
+          "etiqueta": "Aviso después de enviar",
+          "tipo": "text",
+          "max": 300
+        },
+        {
+          "clave": "vaciar",
+          "etiqueta": "Botón vaciar",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "faltaWhatsapp",
+          "etiqueta": "Aviso si falta el número",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "Solo aparece si el número de WhatsApp está mal cargado."
+        }
+      ]
+    },
+    {
+      "id": "whatsapp",
+      "titulo": "Mensajes de WhatsApp",
+      "campos": [
+        {
+          "clave": "consulta",
+          "etiqueta": "Consulta general",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "Los mensajes que se arman solos. Las palabras entre llaves { } se reemplazan por los datos: no las borres.\\nBotones «WhatsApp» del menú y del pie."
+        },
+        {
+          "clave": "consultaProducto",
+          "etiqueta": "Consulta por un producto",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "pedidoSaludo",
+          "etiqueta": "Pedido: saludo",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "pedidoLinea",
+          "etiqueta": "Pedido: cada prenda",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "{producto} incluye el talle y el color."
+        },
+        {
+          "clave": "detalleTalle",
+          "etiqueta": "Talle en el pedido y en los avisos",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "Ej: «Conjunto Nube (talle M, Rosa)»."
+        },
+        {
+          "clave": "pedidoTotal",
+          "etiqueta": "Pedido: total",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "Entre asteriscos se ve en negrita en WhatsApp."
+        },
+        {
+          "clave": "pedidoNombre",
+          "etiqueta": "Pedido: nombre",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "pedidoEntrega",
+          "etiqueta": "Pedido: entrega",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "{entrega} incluye la localidad si la escribió."
+        },
+        {
+          "clave": "pedidoPago",
+          "etiqueta": "Pedido: pago",
+          "tipo": "string",
+          "max": 160
+        }
+      ]
+    },
+    {
+      "id": "google",
+      "titulo": "Google y links compartidos",
+      "campos": [
+        {
+          "clave": "titulo",
+          "etiqueta": "Título de la pestaña y de Google",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "Lo que se ve en la pestaña del navegador, en Google y en la vista previa al compartir el link.\\nIdeal: menos de 60 letras."
+        },
+        {
+          "clave": "descripcion",
+          "etiqueta": "Descripción en Google",
+          "tipo": "text",
+          "max": 300,
+          "ayuda": "Ideal: menos de 160 letras."
+        },
+        {
+          "clave": "compartirTitulo",
+          "etiqueta": "Título al compartir el link",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "WhatsApp, Instagram, etc."
+        },
+        {
+          "clave": "compartirDescripcion",
+          "etiqueta": "Descripción al compartir el link",
+          "tipo": "string",
+          "max": 160
+        }
+      ]
+    },
+    {
+      "id": "accesibilidad",
+      "titulo": "Accesibilidad",
+      "campos": [
+        {
+          "clave": "saltar",
+          "etiqueta": "Saltar al contenido",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "Textos que no se ven, pero que leen en voz alta los lectores de pantalla (personas ciegas o con baja visión). Conviene que sean claros.\\nAparece solo al navegar con teclado."
+        },
+        {
+          "clave": "avisos",
+          "etiqueta": "Franja de avisos",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "abrirMenu",
+          "etiqueta": "Botón del menú",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "logo",
+          "etiqueta": "Logo",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "navPrincipal",
+          "etiqueta": "Menú principal",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "bolsa",
+          "etiqueta": "Botón del pedido",
+          "tipo": "string",
+          "max": 160,
+          "ayuda": "{prendas} es la cantidad, ej. «2 prendas»."
+        },
+        {
+          "clave": "categorias",
+          "etiqueta": "Círculos de categorías",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "filtros",
+          "etiqueta": "Filtros",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "colores",
+          "etiqueta": "Colores de la tarjeta",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "precioAntes",
+          "etiqueta": "Precio anterior",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "galeria",
+          "etiqueta": "Fotos del producto",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "fotoNumero",
+          "etiqueta": "Número de foto",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "cantidad",
+          "etiqueta": "Cantidad",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "cantidadDe",
+          "etiqueta": "Cantidad de una prenda",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "restar",
+          "etiqueta": "Botón restar",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "sumar",
+          "etiqueta": "Botón sumar",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "tabla",
+          "etiqueta": "Tabla de talles",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "cerrar",
+          "etiqueta": "Cerrar la ficha",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "cerrarPedido",
+          "etiqueta": "Cerrar el pedido",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "menu",
+          "etiqueta": "Menú del celular",
+          "tipo": "string",
+          "max": 160
+        },
+        {
+          "clave": "cerrarMenu",
+          "etiqueta": "Cerrar el menú",
+          "tipo": "string",
+          "max": 160
+        }
+      ]
+    }
+  ]
+}

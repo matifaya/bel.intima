@@ -1,112 +1,681 @@
 {
+  "_nota": "Datos que tenía la página en Netlify (rama main, carpeta datos/). instalar.php los carga en la base.",
   "tienda": {
-    "nombre": "BEL INTIMMA",
-    "whatsapp": "5491100000000",
-    "instagram": "https://instagram.com/bel.intimma",
-    "tiktok": "https://www.tiktok.com/@bel.intimma"
+    "nombre": "Bel Intimma",
+    "whatsapp": "5491128800758",
+    "instagram": "bel.intimma",
+    "tiktok": "bel.intimma",
+    "zona": "Gral. San Martín, Buenos Aires",
+    "avisos": [
+      "Aceptamos todos los medios de pago",
+      "Retiro en Gral. San Martín y envíos a coordinar",
+      "Consultá talles por WhatsApp, te asesoramos"
+    ],
+    "descuentoTransferencia": 10,
+    "mediosDePago": [
+      "Mercado Pago",
+      "Transferencia",
+      "Efectivo"
+    ],
+    "entregas": [
+      {
+        "nombre": "Retiro en Gral. San Martín",
+        "detalle": "Sin cargo. Coordinamos día y horario.",
+        "pideDireccion": false
+      },
+      {
+        "nombre": "Envío a domicilio",
+        "detalle": "A domicilio o por correo. Te pasamos el costo según tu zona.",
+        "pideDireccion": true
+      }
+    ]
   },
   "categorias": [
-    { "id": "sin-aro", "nombre": "Conjuntos sin aro" },
-    { "id": "con-aro", "nombre": "Conjuntos con aro" },
-    { "id": "pijamas", "nombre": "Pijamas y camisones" },
-    { "id": "bombachas", "nombre": "Bombachas" }
+    {
+      "id": "sin-aro",
+      "nombre": "Conjuntos sin aro",
+      "corto": "Sin aro",
+      "dibujo": "sin-aro"
+    },
+    {
+      "id": "con-aro",
+      "nombre": "Conjuntos con aro",
+      "corto": "Con aro",
+      "dibujo": "con-aro"
+    },
+    {
+      "id": "pijamas",
+      "nombre": "Pijamas",
+      "corto": "Pijamas",
+      "dibujo": "pijama"
+    }
   ],
   "productos": [
     {
-      "id": "conjunto-encaje-bordo",
-      "nombre": "Conjunto de encaje con aro",
+      "id": "conjunto-ambar",
+      "nombre": "Conjunto Ámbar",
+      "categoria": "sin-aro",
+      "precio": 16900,
+      "precioAntes": null,
+      "fotos": [],
+      "talles": [
+        {
+          "talle": "S",
+          "agotado": true
+        },
+        {
+          "talle": "M",
+          "agotado": false
+        },
+        {
+          "talle": "L",
+          "agotado": true
+        },
+        {
+          "talle": "XL",
+          "agotado": false
+        }
+      ],
+      "colores": [],
+      "descripcion": "Top triangular de puntilla con breteles regulables y bombacha colaless al tono. Sin aro y sin push up, para usar todo el día.",
+      "etiqueta": "Nuevo",
+      "agotado": false,
+      "disponible": true
+    },
+    {
+      "id": "conjunto-margarita",
+      "nombre": "Conjunto Margarita",
+      "categoria": "sin-aro",
+      "precio": 15500,
+      "precioAntes": null,
+      "fotos": [],
+      "talles": [
+        {
+          "talle": "S",
+          "agotado": false
+        },
+        {
+          "talle": "M",
+          "agotado": false
+        },
+        {
+          "talle": "L",
+          "agotado": false
+        }
+      ],
+      "colores": [
+        {
+          "color": "Lila",
+          "agotado": false,
+          "tallesAgotados": []
+        },
+        {
+          "color": "Celeste",
+          "agotado": false,
+          "tallesAgotados": []
+        }
+      ],
+      "descripcion": "Bralette de algodón con lycra y bombacha vedetina. Suave, liviano y sin costuras que marquen.",
+      "etiqueta": "",
+      "agotado": false,
+      "disponible": true
+    },
+    {
+      "id": "conjunto-nube",
+      "nombre": "Conjunto Nube",
+      "categoria": "sin-aro",
+      "precio": 17800,
+      "precioAntes": 19900,
+      "fotos": [],
+      "talles": [
+        {
+          "talle": "M",
+          "agotado": false
+        },
+        {
+          "talle": "L",
+          "agotado": false
+        },
+        {
+          "talle": "XL",
+          "agotado": false
+        }
+      ],
+      "colores": [
+        {
+          "color": "Rosa bebé",
+          "agotado": false,
+          "tallesAgotados": []
+        }
+      ],
+      "descripcion": "Top de microfibra con taza soft removible y bombacha tiro alto. El más cómodo para dormir o estar en casa.",
+      "etiqueta": "Oferta",
+      "agotado": false,
+      "disponible": true
+    },
+    {
+      "id": "conjunto-luna",
+      "nombre": "Conjunto Luna",
+      "categoria": "sin-aro",
+      "precio": 18400,
+      "precioAntes": null,
+      "fotos": [],
+      "talles": [
+        {
+          "talle": "S",
+          "agotado": false
+        },
+        {
+          "talle": "M",
+          "agotado": false
+        },
+        {
+          "talle": "L",
+          "agotado": false
+        }
+      ],
+      "colores": [
+        {
+          "color": "Negro",
+          "agotado": false,
+          "tallesAgotados": []
+        },
+        {
+          "color": "Bordó",
+          "agotado": false,
+          "tallesAgotados": []
+        }
+      ],
+      "descripcion": "Encaje elastizado con espalda cruzada y bombacha cola less. Delicado y con buena sujeción sin aro.",
+      "etiqueta": "",
+      "agotado": false,
+      "disponible": true
+    },
+    {
+      "id": "conjunto-violeta",
+      "nombre": "Conjunto Violeta",
       "categoria": "con-aro",
-      "precio": 21900,
-      "talles": ["90", "95", "100", "105"],
-      "colores": ["Bordó", "Negro"],
+      "precio": 22900,
+      "precioAntes": null,
+      "fotos": [],
+      "talles": [
+        {
+          "talle": "85",
+          "agotado": false
+        },
+        {
+          "talle": "90",
+          "agotado": false
+        },
+        {
+          "talle": "95",
+          "agotado": false
+        },
+        {
+          "talle": "100",
+          "agotado": false
+        }
+      ],
+      "colores": [
+        {
+          "color": "Rosa",
+          "agotado": false,
+          "tallesAgotados": []
+        },
+        {
+          "color": "Negro",
+          "agotado": false,
+          "tallesAgotados": []
+        }
+      ],
+      "descripcion": "Corpiño con aro y taza soft, encaje en el escote y moñito central. Bombacha colaless de encaje al tono.",
       "etiqueta": "Nuevo",
-      "sinStock": false,
-      "fotos": ["img/fotos/photo-f65201048-960.jpg"],
-      "alt": "Corpiño de encaje bordó con aro sobre un maniquí negro"
+      "agotado": false,
+      "disponible": true
     },
     {
-      "id": "bralette-encaje-rojo",
-      "nombre": "Bralette de encaje sin aro",
-      "categoria": "sin-aro",
-      "precio": 16500,
-      "talles": ["85", "90", "95", "100"],
-      "colores": ["Rojo", "Blanco", "Negro"],
+      "id": "conjunto-rosa-mosqueta",
+      "nombre": "Conjunto Rosa Mosqueta",
+      "categoria": "con-aro",
+      "precio": 24500,
+      "precioAntes": null,
+      "fotos": [],
+      "talles": [
+        {
+          "talle": "85",
+          "agotado": false
+        },
+        {
+          "talle": "90",
+          "agotado": false
+        },
+        {
+          "talle": "95",
+          "agotado": false
+        }
+      ],
+      "colores": [
+        {
+          "color": "Rosa viejo",
+          "agotado": false,
+          "tallesAgotados": []
+        },
+        {
+          "color": "Nude",
+          "agotado": false,
+          "tallesAgotados": []
+        }
+      ],
+      "descripcion": "Balconette con aro y push up suave. Breteles regulables y desmontables. Bombacha vedetina de tul bordado.",
+      "etiqueta": "Últimos",
+      "agotado": false,
+      "disponible": true
+    },
+    {
+      "id": "conjunto-camelia",
+      "nombre": "Conjunto Camelia",
+      "categoria": "con-aro",
+      "precio": 23800,
+      "precioAntes": null,
+      "fotos": [],
+      "talles": [
+        {
+          "talle": "90",
+          "agotado": true
+        },
+        {
+          "talle": "95",
+          "agotado": true
+        },
+        {
+          "talle": "100",
+          "agotado": false
+        },
+        {
+          "talle": "105",
+          "agotado": false
+        }
+      ],
+      "colores": [
+        {
+          "color": "Blanco",
+          "agotado": false,
+          "tallesAgotados": []
+        },
+        {
+          "color": "Negro",
+          "agotado": false,
+          "tallesAgotados": []
+        },
+        {
+          "color": "Rojo",
+          "agotado": false,
+          "tallesAgotados": []
+        }
+      ],
+      "descripcion": "Corpiño con aro de taza entera, buena contención para talles grandes. Bombacha culotte de encaje.",
       "etiqueta": "",
-      "sinStock": false,
-      "fotos": ["img/fotos/photo-f65845754-960.jpg"],
-      "alt": "Bralette de encaje rojo con breteles finos sobre fondo blanco"
+      "agotado": false,
+      "disponible": true
     },
     {
-      "id": "conjunto-encaje-negro",
-      "nombre": "Conjunto de encaje negro sin aro",
-      "categoria": "sin-aro",
-      "precio": 19800,
-      "talles": ["85", "90", "95", "100", "105"],
-      "colores": ["Negro"],
+      "id": "pijama-frutilla",
+      "nombre": "( BRUSELAS - CORTO ) CAMISERO LUNARES NEGROS",
+      "categoria": "pijamas",
+      "precio": 25000,
+      "precioAntes": null,
+      "fotos": [
+        "img/productos/1000947097.webp",
+        "img/productos/1000965633.webp"
+      ],
+      "talles": [
+        {
+          "talle": "S",
+          "agotado": true
+        },
+        {
+          "talle": "M",
+          "agotado": false
+        },
+        {
+          "talle": "L",
+          "agotado": true
+        },
+        {
+          "talle": "XL",
+          "agotado": true
+        }
+      ],
+      "colores": [
+        {
+          "color": "Negro con lunares blancos",
+          "agotado": false,
+          "tallesAgotados": []
+        }
+      ],
+      "descripcion": "Camisero manga corta y short de tela Bruselas. Liviano, fresco y perfecto para el verano.",
       "etiqueta": "Nuevo",
-      "sinStock": false,
-      "fotos": ["img/fotos/photo-f83444960-960.jpg"],
-      "alt": "Top y bombacha de encaje negro con breteles para atar"
+      "agotado": false,
+      "disponible": true
     },
     {
-      "id": "top-algodon-natural",
-      "nombre": "Top de algodón sin aro",
-      "categoria": "sin-aro",
-      "precio": 12900,
-      "talles": ["S", "M", "L", "XL"],
-      "colores": ["Natural", "Rosa"],
-      "etiqueta": "",
-      "sinStock": false,
-      "fotos": ["img/fotos/photo-f148607667-960.jpg"],
-      "alt": "Top de algodón color natural sin aro, apoyado sobre una cama"
-    },
-    {
-      "id": "bombacha-frutillas",
-      "nombre": "Bombacha estampada con moños",
-      "categoria": "bombachas",
-      "precio": 6900,
-      "talles": ["S", "M", "L", "XL"],
-      "colores": ["Rosa frutillas"],
-      "etiqueta": "",
-      "sinStock": false,
-      "fotos": ["img/fotos/photo-f148425216-960.jpg"],
-      "alt": "Bombacha rosa con estampa de frutillas y tres moñitos"
-    },
-    {
-      "id": "camison-satinado-rosa",
-      "nombre": "Camisón largo satinado",
+      "id": "pijama-satin",
+      "nombre": "Camisero Bruselas Lunares Blanco",
       "categoria": "pijamas",
-      "precio": 32500,
-      "talles": ["S", "M", "L", "XL"],
-      "colores": ["Rosa", "Marfil"],
-      "etiqueta": "",
-      "sinStock": false,
-      "fotos": ["img/fotos/photo-f88754883-960.jpg"],
-      "alt": "Camisón largo rosa claro con detalles de puntilla y mangas largas"
-    },
-    {
-      "id": "camison-volados-celeste",
-      "nombre": "Camisón con volados y moño",
-      "categoria": "pijamas",
-      "precio": 27900,
-      "talles": ["S", "M", "L"],
-      "colores": ["Celeste"],
-      "etiqueta": "",
-      "sinStock": true,
-      "fotos": ["img/fotos/photo-f84884141-960.jpg"],
-      "alt": "Camisón celeste de manga corta con volados y moño en el escote"
-    },
-    {
-      "id": "camison-plisado-marfil",
-      "nombre": "Camisón plisado de breteles",
-      "categoria": "pijamas",
-      "precio": 29900,
-      "talles": ["S", "M", "L", "XL"],
-      "colores": ["Marfil", "Negro"],
+      "precio": 25000,
+      "precioAntes": null,
+      "fotos": [
+        "img/productos/1000947098.webp",
+        "img/productos/1000965653.webp",
+        "img/productos/1000965633.webp"
+      ],
+      "talles": [
+        {
+          "talle": "S",
+          "agotado": true
+        },
+        {
+          "talle": "M",
+          "agotado": false
+        },
+        {
+          "talle": "L",
+          "agotado": true
+        },
+        {
+          "talle": "XL",
+          "agotado": true
+        }
+      ],
+      "colores": [
+        {
+          "color": "Blanco con lunares negros",
+          "agotado": false,
+          "tallesAgotados": []
+        }
+      ],
+      "descripcion": "Camisero manga corta y short de tela Bruselas. Liviano, fresco y perfecto para el verano.",
       "etiqueta": "Nuevo",
-      "sinStock": false,
-      "fotos": ["img/fotos/photo-f83658847-960.jpg"],
-      "alt": "Camisón largo plisado color marfil con breteles finos"
+      "agotado": false,
+      "disponible": true
+    },
+    {
+      "id": "pijama-algodon",
+      "nombre": "Camisero Winnie Pooh (manga corta)",
+      "categoria": "pijamas",
+      "precio": 25000,
+      "precioAntes": null,
+      "fotos": [
+        "img/productos/1000973990.webp",
+        "img/productos/1000973991.webp",
+        "img/productos/1000973992.webp",
+        "img/productos/1000973993.webp",
+        "img/productos/1000965633.webp"
+      ],
+      "talles": [
+        {
+          "talle": "S",
+          "agotado": false
+        },
+        {
+          "talle": "M",
+          "agotado": true
+        },
+        {
+          "talle": "L",
+          "agotado": true
+        },
+        {
+          "talle": "XL",
+          "agotado": true
+        }
+      ],
+      "colores": [
+        {
+          "color": "Blanco",
+          "agotado": false,
+          "tallesAgotados": [
+            "M",
+            "L",
+            "XL"
+          ]
+        }
+      ],
+      "descripcion": "Camisero manga corta y short de modal soft premium. Liviano, fresco y perfecto para el verano.",
+      "etiqueta": "Nuevo",
+      "agotado": false,
+      "disponible": true
     }
-  ]
+  ],
+  "talles": {
+    "nota": "La tabla de talles está en la última imagen de cada pijama. Hay distintas tablas de talles! Medí el contorno con un centímetro, sin ajustar. Si quedás entre dos talles, elegí el más grande o escribinos y te ayudamos.",
+    "tablas": [
+      {
+        "titulo": "Pijamas",
+        "columnas": [
+          "Sisa a sisa",
+          "Largo",
+          "Cintura estirada",
+          "Largo"
+        ],
+        "filas": [
+          {
+            "talle": "S",
+            "medidas": [
+              "45 cm",
+              "56 cm",
+              "43 cm",
+              "33 cm"
+            ]
+          },
+          {
+            "talle": "M",
+            "medidas": [
+              "48 cm",
+              "58 cm",
+              "45 cm",
+              "34 cm"
+            ]
+          },
+          {
+            "talle": "L",
+            "medidas": [
+              "50 cm",
+              "60 cm",
+              "50 cm",
+              "36 cm"
+            ]
+          },
+          {
+            "talle": "XL",
+            "medidas": [
+              "53 cm",
+              "62 cm",
+              "53 cm",
+              "38 cm"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "preguntas": [
+    {
+      "pregunta": "¿Cómo sé si hay stock de mi talle?",
+      "respuesta": "Cuando nos mandás el pedido por WhatsApp te confirmamos el stock antes de que pagues. Si algo no está, te ofrecemos otro color o talle parecido."
+    },
+    {
+      "pregunta": "¿Puedo cambiar una prenda?",
+      "respuesta": "Sí, coordinamos cambios de talle por WhatsApp dentro de los primeros 15 días."
+    },
+    {
+      "pregunta": "¿Hacen envíos fuera de San Martín?",
+      "respuesta": "Sí. Enviamos a domicilio o por correo y te pasamos el costo según tu zona antes de cerrar el pedido."
+    },
+    {
+      "pregunta": "No sé mi talle, ¿me ayudan?",
+      "respuesta": "Claro. Mirá la guía de talles o escribinos tus medidas por WhatsApp y te recomendamos el que mejor te queda."
+    },
+    {
+      "pregunta": "¿Hay un mínimo de compra?",
+      "respuesta": "¡No, no hay un mínimo de compra! Podés comprar desde una unidad hasta la cantidad que desees."
+    }
+  ],
+  "textos": {
+    "accesibilidad": {
+      "saltar": "Ir al catálogo",
+      "avisos": "Avisos de la tienda",
+      "abrirMenu": "Abrir menú",
+      "logo": "{tienda}, inicio",
+      "navPrincipal": "Principal",
+      "bolsa": "Tu pedido, {prendas}",
+      "categorias": "Categorías",
+      "filtros": "Filtrar por categoría",
+      "colores": "Colores: {colores}.",
+      "precioAntes": "Antes",
+      "galeria": "Fotos del producto, deslizá para ver más",
+      "fotoNumero": "foto {n} de {total}",
+      "cantidad": "Cantidad",
+      "cantidadDe": "Cantidad de {producto}",
+      "restar": "Restar uno",
+      "sumar": "Sumar uno",
+      "tabla": "Tabla de talles: {titulo}",
+      "cerrar": "Cerrar",
+      "cerrarPedido": "Cerrar pedido",
+      "menu": "Menú",
+      "cerrarMenu": "Cerrar menú"
+    },
+    "catalogo": {
+      "circuloTalles": "Talles",
+      "circuloPagos": "Pagos",
+      "circuloPreguntas": "Preguntas",
+      "titulo": "Catálogo",
+      "etiquetaSinStock": "Sin stock",
+      "filtroTodo": "Todo",
+      "cantidadUno": "{n} producto",
+      "cantidadVarios": "{n} productos",
+      "rangoTalles": "{desde} al {hasta}",
+      "precioNota": "con Mercado Pago o tarjeta",
+      "precioTransferencia": "{precio} con transferencia o efectivo",
+      "vacio": "Todavía no hay productos en esta categoría. Escribinos por WhatsApp y te contamos qué llega."
+    },
+    "encabezado": {
+      "logo": "bel.intimma",
+      "linkCatalogo": "Catálogo",
+      "linkComoComprar": "Cómo comprar",
+      "linkTalles": "Talles",
+      "linkPreguntas": "Preguntas",
+      "botonPedido": "Tu pedido",
+      "menuCatalogo": "Catálogo",
+      "menuComoComprar": "Cómo comprar",
+      "menuTalles": "Guía de talles",
+      "menuPagos": "Pagos y entregas",
+      "menuPreguntas": "Preguntas frecuentes",
+      "menuWhatsapp": "Escribinos por WhatsApp"
+    },
+    "ficha": {
+      "talle": "Talle",
+      "linkGuia": "Guía de talles",
+      "color": "Color",
+      "errorTalle": "Elegí un talle para sumarlo.",
+      "talleSinStock": "sin stock",
+      "sinStock": "Sin stock por ahora. Escribinos y te avisamos cuando vuelva.",
+      "errorColor": "Elegí un color para sumarlo.",
+      "agregar": "Agregar al pedido",
+      "agregado": "Agregado al pedido: {producto}",
+      "verPedido": "Ver pedido",
+      "compartir": "Compartir",
+      "compartirTexto": "{producto} en {tienda}",
+      "linkCopiado": "Link copiado",
+      "consultar": "Consultar por WhatsApp"
+    },
+    "google": {
+      "titulo": "Bel Intimma · Ropa interior y pijamas en Gral. San Martín",
+      "descripcion": "Conjuntos con y sin aro y pijamas. Elegí tus prendas, armá tu pedido y mandalo por WhatsApp. Retiro en Gral. San Martín y envíos.",
+      "compartirTitulo": "Bel Intimma · Ropa interior y pijamas",
+      "compartirDescripcion": "Conjuntos con y sin aro y pijamas. Pedí por WhatsApp."
+    },
+    "info": {
+      "tallesTitulo": "Guía de talles",
+      "columnaTalle": "Talle",
+      "pagosTitulo": "Pagos y entregas",
+      "mediosTitulo": "Medios de pago",
+      "notaDescuento": "Pagando con transferencia o efectivo tenés {descuento}% de descuento.",
+      "entregasTitulo": "Entregas",
+      "preguntasTitulo": "Preguntas frecuentes"
+    },
+    "inicio": {
+      "titulo": "Lencería y pijamas para sentirte linda todos los días",
+      "bajada": "Conjuntos con y sin aro y pijamas suaves, elegidos uno por uno en Gral. San Martín. Armás tu pedido acá y lo confirmamos por WhatsApp.",
+      "botonCatalogo": "Ver el catálogo",
+      "botonComoComprar": "Cómo comprar"
+    },
+    "pasos": {
+      "titulo": "Cómo comprar",
+      "lista": [
+        {
+          "titulo": "Elegí tus prendas",
+          "texto": "Tocá un producto, elegí talle y color, y sumalo a tu pedido. Podés agregar todo lo que quieras."
+        },
+        {
+          "titulo": "Mandá el pedido por WhatsApp",
+          "texto": "Con un toque se arma el mensaje con tus prendas, talles y el total. No tenés que copiar nada."
+        },
+        {
+          "titulo": "Coordinamos pago y entrega",
+          "texto": "Te confirmamos el stock, pagás con el medio que prefieras y retirás o te lo enviamos."
+        }
+      ]
+    },
+    "pedido": {
+      "titulo": "Tu pedido",
+      "vacio": "Tu pedido está vacío.",
+      "vacioNota": "Elegí una prenda del catálogo, sumala y la vas a ver acá.",
+      "irCatalogo": "Ir al catálogo",
+      "prendaUna": "{n} prenda",
+      "prendasVarias": "{n} prendas",
+      "barraBoton": "Ver mi pedido",
+      "itemTalle": "Talle {talle}",
+      "quitar": "Quitar",
+      "quitado": "Quitaste {producto}",
+      "deshacer": "Deshacer",
+      "nombre": "Tu nombre",
+      "nombreEjemplo": "Ej: Sofía…",
+      "nombreError": "Escribí tu nombre así sabemos quién hace el pedido.",
+      "entrega": "Entrega",
+      "zona": "Localidad o barrio",
+      "zonaEjemplo": "Ej: Villa Ballester…",
+      "pago": "Cómo querés pagar",
+      "total": "Total",
+      "totalDescuento": "Con transferencia o efectivo: {precio}",
+      "enviar": "Enviar pedido por WhatsApp",
+      "aclaracion": "Se abre WhatsApp con el mensaje listo. Pagás recién cuando confirmamos stock y entrega.",
+      "enviado": "Abrimos WhatsApp con tu pedido. Si ya lo mandaste, podés vaciar la lista; si no, sigue guardada acá.",
+      "vaciar": "Vaciar pedido",
+      "faltaWhatsapp": "Falta cargar el número de WhatsApp en el panel"
+    },
+    "redes": {
+      "titulo": "Lo nuevo sale primero en las historias",
+      "texto": "Ingresos, reposiciones y combinaciones las mostramos en Instagram y TikTok.",
+      "botonInstagram": "Seguinos en Instagram",
+      "botonTiktok": "Ver en TikTok",
+      "pieLogo": "bel.intimma",
+      "pieDato": "Ropa interior y pijamas desde {zona}.",
+      "pieWhatsapp": "WhatsApp",
+      "pieInstagram": "Instagram",
+      "pieTiktok": "TikTok",
+      "pieDerechos": "© {año} {tienda}"
+    },
+    "whatsapp": {
+      "consulta": "Hola {tienda}! 💗 Quería hacer una consulta.",
+      "consultaProducto": "Hola {tienda}! 💗 Quería consultar por el {producto}.",
+      "pedidoSaludo": "Hola {tienda}! 💗 Quiero hacer este pedido:",
+      "pedidoLinea": "• {cantidad} x {producto}: {precio}",
+      "detalleTalle": "talle {talle}",
+      "pedidoTotal": "*Total: {total}*",
+      "pedidoNombre": "Nombre: {nombre}",
+      "pedidoEntrega": "Entrega: {entrega}",
+      "pedidoPago": "Pago: {pago}"
+    }
+  }
 }

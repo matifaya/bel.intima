@@ -1,9 +1,11 @@
 # Contraseñas de la base de datos: cada servidor tiene el suyo (se arma copiando config.ejemplo.php)
 /includes/config.php
 
-# Fotos subidas desde el panel: viven en el servidor (hacé copias aparte)
+# Fotos subidas desde el panel: viven en el servidor (hacé copias aparte).
+# Las que ya tenía la página en Netlify sí van en el repositorio.
 /img/productos/*
 !/img/productos/.htaccess
+!/img/productos/1000*.webp
 
 # Archivos de trabajo del diseño y capturas de referencia
 /.taste-skill/

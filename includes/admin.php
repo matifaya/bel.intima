@@ -24,6 +24,10 @@ header('X-Content-Type-Options: nosniff');
 header('X-Robots-Tag: noindex, nofollow');
 header('Referrer-Policy: same-origin');
 header('Cache-Control: no-store');
+// solo archivos propios; blob: para ver las fotos elegidas antes de subirlas
+header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; "
+    . "font-src 'self'; connect-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; "
+    . "form-action 'self'; frame-ancestors 'none'");
 
 const MAX_INTENTOS = 5;          // intentos fallidos de entrar...
 const MINUTOS_BLOQUEO = 15;      // ...en estos minutos, desde la misma conexión
@@ -143,7 +147,10 @@ function cabecera_admin(string $titulo, string $seccion = ''): void
     $menu = [
         'productos'  => ['index.php', 'Productos'],
         'categorias' => ['categorias.php', 'Categorías'],
-        'ajustes'    => ['ajustes.php', 'Ajustes'],
+        'ajustes'    => ['ajustes.php', 'Datos de la tienda'],
+        'talles'     => ['talles.php', 'Guía de talles'],
+        'preguntas'  => ['preguntas.php', 'Preguntas'],
+        'textos'     => ['textos.php', 'Textos de la página'],
     ];
     $u = usuario_actual();
     ?>
@@ -153,13 +160,11 @@ function cabecera_admin(string $titulo, string $seccion = ''): void
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title><?= e($titulo) ?> · Panel BEL INTIMMA</title>
-<link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400..600&family=Jost:wght@400..600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css?v=1">
-<script src="admin.js?v=1" defer></script>
+<title><?= e($titulo) ?> · Panel Bel Intimma</title>
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/fuentes.css">
+<link rel="stylesheet" href="admin.css?v=2">
+<script src="admin.js?v=2" defer></script>
 </head>
 <body<?= $u ? ' data-sesion' : '' ?>>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -189,4 +194,46 @@ function pie_admin(): void
 </body>
 </html>
     <?php
+}
+
+/* ---------- listas que se editan (avisos, entregas, colores, preguntas...) ---------- */
+
+/**
+ * Lo que llegó del formulario para una lista: $_POST['entregas'] = [7 => ['nombre' => ..], 2 => [..]]
+ * -> lista en el orden en que estaban en la pantalla (admin.js puede haberlas movido).
+ */
+function lista_post(string $campo): array
+{
+    $valor = $_POST[$campo] ?? [];
+    return is_array($valor) ? array_values($valor) : [];
+}
+
+/** Un texto de una fila de la lista, limpio. */
+function dato_fila($fila, string $clave): string
+{
+    return is_array($fila) && isset($fila[$clave]) && is_scalar($fila[$clave]) ? limpiar_texto($fila[$clave]) : '';
+}
+
+/** Botones de cada fila: subir, bajar y quitar. Los muestra admin.js (sin JavaScript no hacen falta). */
+function botones_fila(string $que): string
+{
+    return '<div class="item__botones" data-botones hidden>'
+        . '<button type="button" class="icono" data-subir aria-label="Subir ' . e($que) . '">↑</button>'
+        . '<button type="button" class="icono" data-bajar aria-label="Bajar ' . e($que) . '">↓</button>'
+        . '<button type="button" class="icono icono--quitar" data-quitar aria-label="Quitar ' . e($que) . '">✕</button>'
+        . '</div>';
+}
+
+/** El botón "Agregar ..." de una lista (lo muestra admin.js). */
+function boton_agregar(string $texto): string
+{
+    return '<button type="button" class="btn btn--chico" data-agregar hidden>+ ' . e($texto) . '</button>';
+}
+
+/** Error si un texto es más largo que $max letras. */
+function revisar_largo(array &$errores, string $campo, string $texto, int $max, string $que): void
+{
+    if (largo($texto) > $max) {
+        $errores[$campo] = ucfirst($que) . ' es muy largo: hasta ' . $max . ' letras (tiene ' . largo($texto) . ').';
+    }
 }

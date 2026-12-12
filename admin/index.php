@@ -13,17 +13,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirigir('index.php');
     }
     if ($accion === 'stock') {
-        db()->prepare('UPDATE productos SET sin_stock = ? WHERE id = ?')->execute([$p['sin_stock'] ? 0 : 1, $id]);
-        avisar('ok', $p['sin_stock'] ? '"' . $p['nombre'] . '" volvió a tener stock.' : '"' . $p['nombre'] . '" quedó sin stock.');
+        db()->prepare('UPDATE productos SET agotado = ? WHERE id = ?')->execute([$p['agotado'] ? 0 : 1, $id]);
+        avisar('ok', $p['agotado'] ? '"' . $p['nombre'] . '" volvió a tener stock.' : '"' . $p['nombre'] . '" quedó sin stock.');
     } elseif ($accion === 'subir' || $accion === 'bajar') {
-        mover_fila('productos', 'orden, id DESC', $id, $accion);
+        mover_fila('productos', 'orden, id', $id, $accion);
     }
     redirigir('index.php#p-' . $id);
 }
 
 $productos = productos();
 $nombresCat = array_column(categorias(), 'nombre', 'id');
-$aj = ajustes();
+$wa = tienda()['whatsapp'];
 $total = count($productos);
 
 cabecera_admin('Productos', 'productos');
@@ -33,8 +33,8 @@ cabecera_admin('Productos', 'productos');
   <a class="btn btn--primario" href="producto.php">Agregar producto</a>
 </div>
 
-<?php if ($aj['whatsapp'] === '' || $aj['whatsapp'] === '5491100000000'): ?>
-  <p class="aviso aviso--info">Todavía no cargaste tu número de WhatsApp: los pedidos no te van a llegar. <a href="ajustes.php">Cargalo en Ajustes</a>.</p>
+<?php if (!whatsapp_valido($wa)): ?>
+  <p class="aviso aviso--info">Todavía no cargaste el número de WhatsApp: los pedidos no te van a llegar. <a href="ajustes.php">Cargalo en Datos de la tienda</a>.</p>
 <?php endif; ?>
 
 <?php if (!$productos): ?>
@@ -55,25 +55,27 @@ cabecera_admin('Productos', 'productos');
     <?php foreach ($productos as $i => $p):
         $foto = $p['fotos'][0]['ruta'] ?? '';
         $cat = $nombresCat[$p['categoria_id']] ?? 'Sin categoría';
+        $tallesSinStock = array_column(array_filter($p['talles'], function ($t) { return $t['agotado']; }), 'talle');
     ?>
-    <li class="fila<?= $p['visible'] ? '' : ' fila--oculta' ?>" id="p-<?= $p['id'] ?>" data-buscar="<?= e($p['nombre'] . ' ' . $cat) ?>">
+    <li class="fila<?= $p['disponible'] ? '' : ' fila--oculta' ?>" id="p-<?= $p['id'] ?>" data-buscar="<?= e($p['nombre'] . ' ' . $cat) ?>">
       <a class="fila__foto" href="producto.php?id=<?= $p['id'] ?>" tabindex="-1" aria-hidden="true">
         <?php if ($foto): ?><img src="../<?= e($foto) ?>" alt="" width="64" height="80" loading="lazy"><?php endif; ?>
       </a>
       <div class="fila__info">
         <a class="fila__nombre" href="producto.php?id=<?= $p['id'] ?>"><?= e($p['nombre']) ?></a>
-        <p class="fila__meta"><?= e($cat) ?> · <?= pesos($p['precio']) ?></p>
+        <p class="fila__meta"><?= e($cat) ?> · <?= pesos($p['precio']) ?><?= $p['precio_antes'] ? ' <s>' . pesos($p['precio_antes']) . '</s>' : '' ?></p>
         <p class="insignias">
-          <?php if ($p['sin_stock']): ?><span class="insignia insignia--alerta">Sin stock</span><?php endif; ?>
-          <?php if (!$p['visible']): ?><span class="insignia">Oculto</span><?php endif; ?>
+          <?php if ($p['agotado']): ?><span class="insignia insignia--alerta">Sin stock</span><?php endif; ?>
+          <?php if (!$p['agotado'] && $tallesSinStock): ?><span class="insignia">Sin stock: <?= e(implode(', ', $tallesSinStock)) ?></span><?php endif; ?>
+          <?php if (!$p['disponible']): ?><span class="insignia">Oculto</span><?php endif; ?>
           <?php if ($p['etiqueta'] !== ''): ?><span class="insignia insignia--marca"><?= e($p['etiqueta']) ?></span><?php endif; ?>
-          <?php if (!$foto): ?><span class="insignia insignia--alerta">Sin foto</span><?php endif; ?>
+          <?php if (!$foto): ?><span class="insignia">Sin foto (se ve un dibujo)</span><?php endif; ?>
         </p>
       </div>
       <div class="fila__acciones">
         <form method="post">
           <?= campo_csrf() ?><input type="hidden" name="id" value="<?= $p['id'] ?>"><input type="hidden" name="accion" value="stock">
-          <button class="btn btn--chico<?= $p['sin_stock'] ? ' btn--marcado' : '' ?>" type="submit"><?= $p['sin_stock'] ? 'Volvió el stock' : 'Marcar sin stock' ?></button>
+          <button class="btn btn--chico<?= $p['agotado'] ? ' btn--marcado' : '' ?>" type="submit"><?= $p['agotado'] ? 'Volvió el stock' : 'Marcar sin stock' ?><span class="sr"> <?= e($p['nombre']) ?></span></button>
         </form>
         <a class="btn btn--chico" href="producto.php?id=<?= $p['id'] ?>">Editar<span class="sr"> <?= e($p['nombre']) ?></span></a>
         <div class="orden">
@@ -90,6 +92,6 @@ cabecera_admin('Productos', 'productos');
     </li>
     <?php endforeach; ?>
   </ol>
-  <p class="nota">Los productos se ven en la tienda en este mismo orden. Los nuevos aparecen primero.</p>
+  <p class="nota">Los productos se ven en la página en este mismo orden. Los nuevos aparecen primero. «Marcar sin stock» es para todo el producto; para un talle o un color, entrá a Editar.</p>
 <?php endif; ?>
 <?php pie_admin();

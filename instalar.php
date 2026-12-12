@@ -1,130 +1,35 @@
 <?php
 /*
  * BEL INTIMMA: instalación. Se usa una sola vez.
- * Crea las tablas en la base de datos, carga las categorías (y si querés los productos de muestra)
+ * Crea las tablas en la base de datos, carga lo que tenía la página en Netlify
+ * (productos, categorías, datos de la tienda, guía de talles y preguntas)
  * y crea el usuario del panel. Cuando termina intenta borrarse solo; si no puede, borralo vos.
  */
 require __DIR__ . '/includes/inicio.php';
 require __DIR__ . '/includes/tienda.php';
+require __DIR__ . '/includes/instalacion.php';
 
 header('X-Robots-Tag: noindex, nofollow');
 header('Cache-Control: no-store');
 header('X-Frame-Options: DENY');
-
-function explicar_error_conexion(PDOException $ex): string
-{
-    $codigo = preg_match('/\[(\d{4})\]/', $ex->getMessage(), $m) ? (int) $m[1] : (int) $ex->getCode();
-    switch ($codigo) {
-        case 1045:
-            return 'El usuario o la contraseña de la base de datos no son correctos. Revisá db_usuario y db_clave en includes/config.php.';
-        case 1044:
-            return 'El usuario de la base de datos no tiene permiso sobre esa base. En el hosting (cPanel > Bases de datos MySQL) agregá el usuario a la base con todos los privilegios.';
-        case 1049:
-            return 'La base de datos "' . config('db_nombre') . '" no existe. Creala en tu hosting o revisá db_nombre en includes/config.php.';
-        case 2002:
-        case 2003:
-        case 2005:
-            return 'No se encuentra el servidor de la base de datos. Revisá db_host (casi siempre es "localhost") y db_puerto en includes/config.php.';
-    }
-    return 'No se pudo conectar a la base de datos (error ' . $codigo . '). Revisá los datos en includes/config.php.';
-}
-
-function ya_instalada(PDO $pdo): bool
-{
-    if (!$pdo->query("SHOW TABLES LIKE 'usuarios'")->fetchColumn()) {
-        return false;
-    }
-    return (int) $pdo->query('SELECT COUNT(*) FROM usuarios')->fetchColumn() > 0;
-}
-
-function crear_tablas(PDO $pdo): void
-{
-    $sql = (string) file_get_contents(__DIR__ . '/includes/esquema.sql');
-    $sql = preg_replace('/^\s*--.*$/m', '', $sql);
-    foreach (explode(';', (string) $sql) as $sentencia) {
-        if (trim($sentencia) !== '') {
-            $pdo->exec($sentencia);
-        }
-    }
-}
-
-/** Carga los datos de includes/datos-iniciales.json (lo que antes era productos.json). */
-function cargar_datos(PDO $pdo, bool $conProductos, string $whatsapp): int
-{
-    $datos = json_decode((string) file_get_contents(__DIR__ . '/includes/datos-iniciales.json'), true);
-    if (!is_array($datos)) {
-        throw new RuntimeException('No se pudo leer includes/datos-iniciales.json.');
-    }
-    $tienda = $datos['tienda'] ?? [];
-    $pdo->beginTransaction();
-
-    $existe = $pdo->prepare('SELECT COUNT(*) FROM ajustes WHERE clave = ?');
-    $ajuste = $pdo->prepare('INSERT INTO ajustes (clave, valor) VALUES (?, ?)');
-    $valores = [
-        'nombre'    => (string) ($tienda['nombre'] ?? 'BEL INTIMMA'),
-        'whatsapp'  => $whatsapp,
-        'instagram' => (string) ($tienda['instagram'] ?? ''),
-        'tiktok'    => (string) ($tienda['tiktok'] ?? ''),
-    ];
-    foreach ($valores as $clave => $valor) {
-        $existe->execute([$clave]);
-        if ((int) $existe->fetchColumn() === 0) {
-            $ajuste->execute([$clave, $valor]);
-        }
-    }
-
-    $categoria = $pdo->prepare('INSERT IGNORE INTO categorias (id, nombre, orden) VALUES (?, ?, ?)');
-    foreach (($datos['categorias'] ?? []) as $i => $c) {
-        $categoria->execute([(string) $c['id'], (string) $c['nombre'], $i]);
-    }
-
-    $cargados = 0;
-    $hayProductos = (int) $pdo->query('SELECT COUNT(*) FROM productos')->fetchColumn() > 0;
-    if ($conProductos && !$hayProductos) {
-        $producto = $pdo->prepare('INSERT INTO productos (codigo, nombre, categoria_id, precio, talles, colores, etiqueta, sin_stock, visible, alt, orden)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)');
-        $foto = $pdo->prepare('INSERT INTO producto_fotos (producto_id, ruta, orden) VALUES (?, ?, ?)');
-        foreach (($datos['productos'] ?? []) as $i => $p) {
-            $producto->execute([
-                (string) $p['id'],
-                (string) $p['nombre'],
-                (string) $p['categoria'],
-                (int) $p['precio'],
-                json_texto(array_values($p['talles'] ?? [])),
-                json_texto(array_values($p['colores'] ?? [])),
-                (string) ($p['etiqueta'] ?? ''),
-                !empty($p['sinStock']) ? 1 : 0,
-                (string) ($p['alt'] ?? ''),
-                $i,
-            ]);
-            $productoId = (int) $pdo->lastInsertId();
-            foreach (($p['fotos'] ?? []) as $j => $ruta) {
-                $foto->execute([$productoId, (string) $ruta, $j]);
-            }
-            $cargados++;
-        }
-    }
-    $pdo->commit();
-    return $cargados;
-}
-
-// ---------------------------------------------------------------------------
+header("Content-Security-Policy: default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
 
 $estado = 'formulario';   // formulario | listo | ya-instalada | error
 $mensaje = '';
 $errores = [];
 $usuario = 'admin';
-$whatsapp = '';
+$whatsapp = (string) (datos_iniciales()['tienda']['whatsapp'] ?? '');
 $muestra = true;
 $cargados = 0;
 $seBorro = false;
 $pdo = null;
+$cantidadProductos = count(datos_iniciales()['productos']);
 
 $carpetaFotos = __DIR__ . '/img/productos';
 $requisitos = [
     ['PHP 7.4 o más nuevo (tenés ' . PHP_VERSION . ')', PHP_VERSION_ID >= 70400, true],
     ['Extensión pdo_mysql', extension_loaded('pdo_mysql'), true],
-    ['Extensión GD, para achicar las fotos', extension_loaded('gd'), false],
+    ['Extensión GD, para achicar las fotos y borrarles la ubicación', extension_loaded('gd'), false],
     ['Permiso para guardar fotos en img/productos', is_dir($carpetaFotos) ? is_writable($carpetaFotos) : is_writable(__DIR__ . '/img'), false],
 ];
 
@@ -165,8 +70,8 @@ if ($estado === 'formulario' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($clave !== $repetir) {
         $errores['repetir'] = 'Las dos contraseñas no son iguales.';
     }
-    if ($whatsapp !== '' && (strlen($whatsapp) < 10 || strlen($whatsapp) > 15)) {
-        $errores['whatsapp'] = 'El número tiene que tener entre 10 y 15 números, ej. 5491123456789. Podés dejarlo vacío y cargarlo después.';
+    if (!whatsapp_valido($whatsapp)) {
+        $errores['whatsapp'] = 'El número va así: 549 + código de área sin 0 + número sin 15. Ej: 5491123456789.';
     }
 
     if (!$errores) {
@@ -202,12 +107,10 @@ function error_debajo(array $errores, string $campo): string
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Instalación · BEL INTIMMA</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400..600&family=Jost:wght@400..600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin/admin.css?v=1">
+<title>Instalación · Bel Intimma</title>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/fuentes.css">
+<link rel="stylesheet" href="admin/admin.css?v=2">
 </head>
 <body>
 <header class="barra">
@@ -216,9 +119,9 @@ function error_debajo(array $errores, string $campo): string
 <main class="contenido contenido--angosto">
 
 <?php if ($estado === 'listo'): ?>
-  <h1>¡Listo! La tienda ya funciona con la base de datos</h1>
+  <h1>¡Listo! La página ya funciona con la base de datos</h1>
   <div class="tarjeta">
-    <p>Se crearon las tablas<?= $cargados ? ', se cargaron ' . $cargados . ' productos de muestra' : '' ?> y tu usuario <strong><?= e($usuario) ?></strong>.</p>
+    <p>Se crearon las tablas<?= $cargados ? ', se cargaron los ' . $cargados . ' productos que tenía la página' : '' ?> y tu usuario <strong><?= e($usuario) ?></strong>.</p>
     <?php if ($seBorro): ?>
       <p class="aviso aviso--ok">Por seguridad, este instalador se borró solo del servidor.</p>
     <?php else: ?>
@@ -226,19 +129,19 @@ function error_debajo(array $errores, string $campo): string
     <?php endif; ?>
     <div class="acciones-form">
       <a class="btn btn--primario" href="admin/">Entrar al panel</a>
-      <a class="btn" href="./">Ver la tienda</a>
+      <a class="btn" href="./">Ver la página</a>
     </div>
   </div>
 
 <?php elseif ($estado === 'ya-instalada'): ?>
-  <h1>La tienda ya está instalada</h1>
+  <h1>La página ya está instalada</h1>
   <div class="tarjeta">
     <p>Ya hay un usuario creado, así que este instalador no hace nada más. Borrá <code>instalar.php</code> del servidor.</p>
     <div class="acciones-form"><a class="btn btn--primario" href="admin/">Ir al panel</a></div>
   </div>
 
 <?php else: ?>
-  <h1>Instalar la tienda</h1>
+  <h1>Instalar la página</h1>
   <p class="intro">Esto crea las tablas en la base de datos y tu usuario para el panel. Se hace una sola vez.</p>
 
   <section class="tarjeta">
@@ -263,7 +166,7 @@ function error_debajo(array $errores, string $campo): string
       <div class="campo">
         <label for="clave_db">Contraseña de la base de datos</label>
         <input id="clave_db" name="clave_db" type="password" autocomplete="off" aria-describedby="ayuda-db<?= isset($errores['clave_db']) ? ' error-clave_db' : '' ?>"<?= isset($errores['clave_db']) ? ' aria-invalid="true"' : '' ?>>
-        <p class="ayuda" id="ayuda-db">La misma que pusiste en <code>includes/config.php</code>. Así nadie más puede instalar la tienda antes que vos.</p>
+        <p class="ayuda" id="ayuda-db">La misma que pusiste en <code>includes/config.php</code>. Así nadie más puede instalar la página antes que vos.</p>
         <?= error_debajo($errores, 'clave_db') ?>
       </div>
       <h2>Tu usuario para el panel</h2>
@@ -285,14 +188,14 @@ function error_debajo(array $errores, string $campo): string
         </div>
       </div>
       <div class="campo">
-        <label for="whatsapp">Número de WhatsApp para los pedidos <span class="opcional">(lo podés cargar después)</span></label>
+        <label for="whatsapp">Número de WhatsApp para los pedidos</label>
         <input id="whatsapp" name="whatsapp" inputmode="tel" value="<?= e($whatsapp) ?>" placeholder="5491123456789" aria-describedby="ayuda-wa"<?= isset($errores['whatsapp']) ? ' aria-invalid="true"' : '' ?>>
-        <p class="ayuda" id="ayuda-wa">549 + código de área sin el 0 + número sin el 15.</p>
+        <p class="ayuda" id="ayuda-wa">549 + código de área sin el 0 + número sin el 15. Viene cargado el que tenía la página.</p>
         <?= error_debajo($errores, 'whatsapp') ?>
       </div>
       <label class="interruptor">
         <input type="checkbox" name="muestra" value="1"<?= $muestra ? ' checked' : '' ?>>
-        <span><strong>Cargar los productos de muestra</strong><small>Los 8 productos que tenía la página. Después los editás o los borrás desde el panel.</small></span>
+        <span><strong>Cargar los productos que tenía la página</strong><small>Los <?= $cantidadProductos ?> productos de la versión anterior, con sus fotos, precios y stock. Destildalo si los vas a cargar de cero.</small></span>
       </label>
       <div class="acciones-form">
         <button class="btn btn--primario" type="submit">Instalar</button>

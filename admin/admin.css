@@ -1,24 +1,24 @@
 /* BEL INTIMMA: estilos del panel de administración (y del instalador).
-   Mismos colores y letras que la tienda. Pensado primero para el celular. */
+   Mismos colores y letras que la tienda (css/styles.css y css/fuentes.css). Pensado primero para el celular. */
 
 :root {
-  --fondo: #fff7fa;
+  --fondo: #FFF3F8;          /* rosa-seda */
   --tarjeta: #ffffff;
-  --rosa: #fbe3ee;
-  --rosa-logo: #f9c6de;
-  --tinta: #2b2226;
-  --suave: #6e5f66;
-  --accion: #b93d76;
-  --accion-fuerte: #9e2f63;
-  --linea: rgba(43, 34, 38, .11);
-  --linea-fuerte: rgba(43, 34, 38, .24);
+  --rosa: #FFE0EF;           /* rosa-velo */
+  --rosa-logo: #FFBEE1;      /* rosa-bel */
+  --tinta: #4A2A3A;          /* ciruela */
+  --suave: #6E4A5C;          /* malva */
+  --accion: #C2276F;         /* fucsia */
+  --accion-fuerte: #A41F5D;
+  --linea: rgba(74, 42, 58, .12);
+  --linea-fuerte: rgba(74, 42, 58, .26);
   --ok: #1d6b3a;
   --ok-fondo: #e9f5ed;
-  --error: #a3184f;
-  --error-fondo: #fdecf1;
-  --sombra: 0 1px 2px rgba(43, 34, 38, .04), 0 6px 20px rgba(43, 34, 38, .05);
-  --letra-titulo: "EB Garamond", Georgia, serif;
-  --letra: "Jost", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --error: #B3261E;
+  --error-fondo: #fdecec;
+  --sombra: 0 1px 2px rgba(74, 42, 58, .04), 0 6px 20px rgba(74, 42, 58, .05);
+  --letra-titulo: "Bodoni Moda", "Didot", Georgia, serif;
+  --letra: "Jost", "Futura", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: light;
 }
 
@@ -78,8 +78,8 @@ p { margin: 0 0 12px; }
 .aviso li + li { margin-top: 4px; }
 .aviso a { color: inherit; font-weight: 500; }
 .aviso--ok { background: var(--ok-fondo); color: var(--ok); border-color: rgba(29, 107, 58, .2); }
-.aviso--error { background: var(--error-fondo); color: var(--error); border-color: rgba(163, 24, 79, .2); }
-.aviso--info { background: var(--rosa); color: var(--tinta); border-color: rgba(185, 61, 118, .22); }
+.aviso--error { background: var(--error-fondo); color: var(--error); border-color: rgba(179, 38, 30, .2); }
+.aviso--info { background: var(--rosa); color: var(--tinta); border-color: rgba(194, 39, 111, .22); }
 
 /* ---------- botones ---------- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--linea-fuerte); background: var(--tarjeta); color: var(--tinta); font: 500 15px/1.2 var(--letra); text-decoration: none; text-align: center; cursor: pointer; transition: background-color .15s, border-color .15s, color .15s, transform .15s; }
@@ -87,7 +87,7 @@ p { margin: 0 0 12px; }
 .btn:active { transform: scale(.98); }
 .btn--primario { background: var(--accion); border-color: var(--accion); color: #fff; }
 .btn--primario:hover { background: var(--accion-fuerte); border-color: var(--accion-fuerte); color: #fff; }
-.btn--peligro { color: var(--error); border-color: rgba(163, 24, 79, .35); }
+.btn--peligro { color: var(--error); border-color: rgba(179, 38, 30, .35); }
 .btn--peligro:hover { background: var(--error-fondo); border-color: var(--error); color: var(--error); }
 .btn--chico { min-height: 40px; padding: 0 14px; font-size: 14px; }
 .btn--marcado { background: var(--rosa); border-color: var(--accion); color: var(--accion); }
@@ -102,7 +102,7 @@ p { margin: 0 0 12px; }
 /* ---------- formularios ---------- */
 .campo { display: grid; gap: 6px; margin: 0 0 18px; min-width: 0; }
 fieldset.campo { border: 0; padding: 0; }
-.campo > label, .campo > legend { font-size: 14px; font-weight: 500; padding: 0; }
+.campo > label, .campo > legend, .campo__titulo { font-size: 14px; font-weight: 500; padding: 0; }
 .campo > legend { margin-bottom: 8px; }
 .opcional { color: var(--suave); font-weight: 400; }
 .ayuda { color: var(--suave); font-size: 14px; margin: 0; }
@@ -114,9 +114,9 @@ fieldset.campo { border: 0; padding: 0; }
   width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--linea-fuerte); border-radius: 12px;
   background: var(--tarjeta); color: var(--tinta); font: 400 16px/1.3 var(--letra); transition: border-color .15s, box-shadow .15s;
 }
-.campo input:focus, .campo select:focus, .buscador input:focus, .cat-nombre input:focus { outline: none; border-color: var(--accion); box-shadow: 0 0 0 3px rgba(185, 61, 118, .18); }
+.campo input:focus, .campo select:focus, .buscador input:focus, .cat-nombre input:focus { outline: none; border-color: var(--accion); box-shadow: 0 0 0 3px rgba(194, 39, 111, .18); }
 .campo [aria-invalid="true"] { border-color: var(--error) !important; background: #fffafb !important; }
-.campo select { appearance: none; -webkit-appearance: none; padding-right: 40px; background: var(--tarjeta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%232b2226' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") right 14px center / 12px no-repeat; }
+.campo select { appearance: none; -webkit-appearance: none; padding-right: 40px; background: var(--tarjeta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%234A2A3A' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") right 14px center / 12px no-repeat; }
 ::placeholder { color: #a3979c; opacity: 1; }
 .campos-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
 @media (max-width: 600px) { .campos-2 { grid-template-columns: minmax(0, 1fr); } }
@@ -158,7 +158,7 @@ input[type="file"]::file-selector-button { margin-right: 12px; padding: 10px 16p
 
 .acciones-form { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
 /* en la ficha del producto, Guardar queda siempre a mano */
-form[data-cambios] > .acciones-form { position: sticky; bottom: 0; z-index: 5; margin: 0 -20px; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); background: rgba(255, 247, 250, .94); border-top: 1px solid var(--linea); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+form[data-cambios] > .acciones-form { position: sticky; bottom: 0; z-index: 5; margin: 0 -20px; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); background: rgba(255, 243, 248, .94); border-top: 1px solid var(--linea); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 @media (max-width: 600px) {
   form[data-cambios] > .acciones-form { margin: 0 -14px; padding-inline: 14px; }
   form[data-cambios] > .acciones-form .btn { flex: 1; }
@@ -202,7 +202,7 @@ form[data-cambios] > .acciones-form { position: sticky; bottom: 0; z-index: 5; m
 .cat-nueva .campo { flex: 1 1 240px; margin: 0; }
 
 .buscador { margin: 0 0 16px; }
-.buscador input { background: var(--tarjeta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='7' cy='7' r='5' fill='none' stroke='%236e5f66' stroke-width='1.5'/%3E%3Cpath d='m11 11 3.5 3.5' stroke='%236e5f66' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") 14px center / 16px no-repeat; padding-left: 40px; }
+.buscador input { background: var(--tarjeta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='7' cy='7' r='5' fill='none' stroke='%236E4A5C' stroke-width='1.5'/%3E%3Cpath d='m11 11 3.5 3.5' stroke='%236E4A5C' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") 14px center / 16px no-repeat; padding-left: 40px; }
 .buscador__nada { color: var(--suave); margin: 12px 0 0; }
 
 .vacio { display: grid; justify-items: center; gap: 12px; padding: 48px 24px; text-align: center; color: var(--suave); }
@@ -216,6 +216,59 @@ form[data-cambios] > .acciones-form { position: sticky; bottom: 0; z-index: 5; m
 .requisitos .si span { color: var(--ok); font-weight: 700; }
 .requisitos .no { color: var(--error); }
 .requisitos .falta { color: #8a5a00; }
+
+/* ---------- textos largos ---------- */
+.campo textarea {
+  width: 100%; min-height: 96px; padding: 10px 14px; border: 1px solid var(--linea-fuerte); border-radius: 12px; resize: vertical;
+  background: var(--tarjeta); color: var(--tinta); font: 400 16px/1.45 var(--letra); transition: border-color .15s, box-shadow .15s;
+}
+.campo textarea:focus { outline: none; border-color: var(--accion); box-shadow: 0 0 0 3px rgba(194, 39, 111, .18); }
+.campo input[type="number"] { max-width: 160px; }
+
+/* ---------- listas que se editan (avisos, entregas, talles, colores, preguntas...) ---------- */
+.items { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 10px; }
+.item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: start; padding: 12px 14px; border: 1px solid var(--linea); border-radius: 14px; background: #fffafc; }
+.item__campos { display: grid; gap: 10px; min-width: 0; }
+.item__campos .campo { margin: 0; }
+.item__fila { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.item__botones { display: flex; gap: 4px; }
+.item__botones .icono { width: 36px; height: 36px; font-size: 15px; }
+.item__botones .icono--quitar { color: var(--error); }
+.casilla { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; font-size: 14px; cursor: pointer; white-space: nowrap; }
+.casilla input { width: 20px; height: 20px; margin: 0; accent-color: var(--accion); cursor: pointer; }
+.item:has(.casilla--agotado input:checked) .item__fila input:not([type="checkbox"]) { text-decoration: line-through; color: var(--suave); }
+@media (max-width: 600px) {
+  .item { grid-template-columns: minmax(0, 1fr); }
+  .item__botones { justify-content: flex-end; }
+}
+.lista-editable > .ayuda { margin-bottom: 10px; }
+
+/* talles sin stock de cada color */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips:empty::before { content: attr(data-vacio); color: var(--suave); font-size: 14px; }
+.chips .opcion span { min-width: 44px; min-height: 38px; padding: 0 10px; font-size: 14px; border-radius: 10px; }
+.chips .opcion input:checked + span { background: var(--tinta); border-color: var(--tinta); color: #fff; text-decoration: line-through; }
+
+/* guía de talles: tabla con casilleros */
+.tabla-talles { border: 1px solid var(--linea); border-radius: 16px; padding: 16px; margin: 0 0 16px; background: #fffafc; }
+.tabla-talles > legend { font-family: var(--letra-titulo); font-size: 20px; padding: 0 6px; }
+.grilla-wrap { overflow-x: auto; margin: 0 -4px 10px; padding: 0 4px; }
+.grilla { border-collapse: separate; border-spacing: 6px; min-width: 640px; }
+.grilla th { font-size: 13px; font-weight: 500; color: var(--suave); text-align: left; padding: 0 2px; }
+.grilla input { width: 100%; min-width: 72px; min-height: 42px; padding: 8px 10px; border: 1px solid var(--linea-fuerte); border-radius: 10px; background: var(--tarjeta); color: var(--tinta); font: 400 15px/1.2 var(--letra); }
+.grilla input:focus { outline: none; border-color: var(--accion); box-shadow: 0 0 0 3px rgba(194, 39, 111, .18); }
+.grilla .col-talle input { min-width: 64px; font-weight: 500; }
+.grilla thead input { background: var(--rosa); font-weight: 500; }
+.grilla td:last-child { width: 1%; white-space: nowrap; }
+
+/* textos de la página: lista de secciones */
+.secciones { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.secciones a { display: grid; gap: 2px; height: 100%; padding: 16px 18px; border: 1px solid var(--linea); border-radius: 16px; background: var(--tarjeta); color: var(--tinta); text-decoration: none; box-shadow: var(--sombra); transition: border-color .15s; }
+.secciones a:hover { border-color: var(--accion); }
+.secciones strong { font-family: var(--letra-titulo); font-size: 20px; font-weight: 500; }
+.secciones small { color: var(--suave); font-size: 14px; }
+.original { color: var(--suave); font-size: 13px; margin: 0; }
+.original q { quotes: "«" "»"; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }

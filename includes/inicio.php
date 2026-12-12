@@ -84,29 +84,6 @@ function slug(string $texto, int $max = 60): string
     return $t !== '' ? $t : 'item';
 }
 
-/** "85, 90 ,95" -> ["85", "90", "95"] (sin repetidos ni vacíos) */
-function lista_desde_texto($texto, int $maxLargo = 40): array
-{
-    $salida = [];
-    foreach (explode(',', (string) $texto) as $parte) {
-        $parte = limpiar_texto($parte);
-        if ($parte === '' || largo($parte) > $maxLargo) {
-            continue;
-        }
-        if (!in_array($parte, $salida, true)) {
-            $salida[] = $parte;
-        }
-    }
-    return $salida;
-}
-
-/** Lee una lista guardada como JSON en la base. */
-function lista_desde_json($texto): array
-{
-    $lista = json_decode((string) $texto, true);
-    return is_array($lista) ? array_values(array_map('strval', $lista)) : [];
-}
-
 function json_texto($valor): string
 {
     return (string) json_encode($valor, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -127,22 +104,6 @@ function es_https(): bool
         return true;
     }
     return isset($_SERVER['SERVER_PORT']) && (int) $_SERVER['SERVER_PORT'] === 443;
-}
-
-/**
- * La dirección de la página sin barra final, ej. "https://belintimma.com.ar" o ".../tienda".
- * Pensada para las páginas de la raíz (index.php, creditos.php).
- */
-function url_base(): string
-{
-    $fija = rtrim((string) config('url_sitio', ''), '/');
-    if ($fija !== '') {
-        return $fija;
-    }
-    $host = preg_replace('/[^A-Za-z0-9.:\-\[\]]/', '', (string) ($_SERVER['HTTP_HOST'] ?? 'localhost'));
-    // carpeta donde está la página (vacía si está en la raíz del dominio)
-    $carpeta = rtrim(str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/index.php'))), '/');
-    return (es_https() ? 'https' : 'http') . '://' . $host . $carpeta;
 }
 
 function redirigir(string $destino): void
