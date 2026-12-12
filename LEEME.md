@@ -70,13 +70,13 @@ Después de 5 contraseñas mal puestas seguidas, el panel no deja entrar desde e
 
 Cuando subas archivos nuevos, **no pises `includes/config.php`** (tiene la contraseña de la base) ni la carpeta `img/productos` (tiene las fotos). No hace falta volver a instalar nada.
 
-## Dejar Netlify
+## Netlify ya no se usa
 
-Mientras el repositorio siga conectado a Netlify, cada cambio en la rama `main` se vuelve a publicar en `belintimma.netlify.app`. Cuando esta versión ya funcione en tu servidor:
+La página dejó de estar en Netlify: Netlify no puede correr PHP ni MySQL.
 
-1. En Netlify, desconectá el repositorio o dale de baja al sitio.
-2. Recién ahí pasá estos cambios a `main`.
-3. Los links de productos compartidos con la dirección vieja (`belintimma.netlify.app/#producto=...`) dejan de andar: actualizá el link de la bio de Instagram y TikTok. En la página nueva los productos tienen el mismo link (`tudominio.com.ar/#producto=...`).
+1. En Netlify, dale de baja al sitio (Site configuration → Delete site) o desconectá el repositorio, así `belintimma.netlify.app` no queda publicada a medias.
+2. Los links de productos compartidos con la dirección vieja (`belintimma.netlify.app/#producto=...`) dejan de andar: actualizá el link de la bio de Instagram y TikTok. En la página nueva los productos tienen el mismo link (`tudominio.com.ar/#producto=...`).
+3. La versión de Netlify (con el panel Sveltia y la carpeta `datos/`) quedó en el historial de Git, en el commit `7289823`, por si alguna vez hace falta mirarla.
 
 ## Si tu servidor usa Nginx
 
